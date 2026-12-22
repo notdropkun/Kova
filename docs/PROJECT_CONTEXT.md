@@ -337,8 +337,8 @@ turn) on TV and PC.
 - Android CLI 1.1.17123800, JBR 25.0.4.1, Node 26.14.0, Git 2.56.1.
 - .NET SDK 8.0.428 at `C:\Program Files\dotnet`; a fresh shell may be needed for
   `dotnet` to resolve from PATH.
-- Devices at handoff: watch `SM-R965F` (Android 16, 480×480) at
-  `192.168.1.3:39497`; phone `TECNO LH8n` (Android 14) at `192.168.1.4:39319`.
+- Devices at handoff: watch `Galaxy Watch` (Android 16, 480×480) at
+  `device:port`; phone `Android phone` (Android 14) at `device:port`.
 
 ## Known gaps and requirements
 - **Open-source packaging.** The repository is organized under `open-source/`
