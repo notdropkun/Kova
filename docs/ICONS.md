@@ -7,16 +7,14 @@ Kova wordmark and launcher icon, and a consistent set of device screens.
 
 | Asset | Used for |
 | --- | --- |
-| [`kova-banner.png`](images/kova-banner.png) | README hero banner (1600×600) |
+| [`kova-hero.png`](images/kova-hero.png) | README hero (1600×800) |
 | [`kova-device-lineup.png`](images/kova-device-lineup.png) | Windows, phone, watch and TV real screens (3000×1560) |
-| [`kova-icon-strip.png`](images/kova-icon-strip.png) | Icon tiles, wordmark and palette chips (2000×440) |
 | [`kova-phone.png`](images/kova-phone.png) | Real phone app screenshot (Kova Hub with Super Device) |
 | [`kova-watch.png`](images/kova-watch.png) | Real Wear OS emulator screenshot (Kova hub) |
 | [`kova-tv.png`](images/kova-tv.png) | Real Android TV emulator screenshot (sanitized) |
 | [`kova-windows.png`](images/kova-windows.png) | Real `Kova.exe` WPF Control Center window |
 
-The repository root `banner.png` mirrors `docs/images/kova-banner.png`, and
-`.github/social-preview.png` is a 1280×640 social preview derived from the device lineup.
+`.github/social-preview.png` is the 1280×640 social preview.
 
 ## App icons and banners (source)
 
