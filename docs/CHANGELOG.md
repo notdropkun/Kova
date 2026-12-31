@@ -7,7 +7,7 @@ All notable changes to Kova. Test evidence lives in [`TEST_REPORT.md`](TEST_REPO
   branding (`Kova.exe`, `Kova-Setup-1.0.exe`), docs and README visuals now use **Kova**
   with the Pearl & Ice (dark) / Pearl & Gold (light) palette. Internal identifiers,
   protocol strings, preference keys and the package ID `com.pieceofsheit.watchremote`
-  are unchanged. Repository name stays `notdropkun/Orbit`.
+  are unchanged. The GitHub repository is `notdropkun/Kova` (renamed from `Orbit`).
 - **Phone Hub + Super Device:** new Kova phone UI with Hub / PC Screen / Watch / Settings
   tabs, Super Device cards, permissions onboarding, theme/accent sync and sound cues.
 - **Local Wi-Fi PC Screen:** phone discovers and mirrors a Kova Windows PC on the same

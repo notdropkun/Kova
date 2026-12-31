@@ -5,7 +5,7 @@ Last updated: 2026-12-31 (Kova v1.0 release).
 ## Current state
 - **Branding:** visible product is **Kova** (Pearl & Ice dark / Pearl & Gold light);
   package ID `com.pieceofsheit.watchremote` and internal identifiers preserved. GitHub
-  repository remains `notdropkun/Orbit`.
+  repository is `notdropkun/Kova` (renamed from `Orbit`).
 - **Android unit tests:** `:shared:testDebugUnitTest :phoneApp:testDebugUnitTest :wearApp:testDebugUnitTest --console=plain --no-daemon` → **BUILD SUCCESSFUL**; shared **55/55**, phone **47/47**, wear **107/107** = **209** tests, 0 failures/skipped.
 - **PC unit tests:** `dotnet test .\pcApp\OrbitPC.Tests\OrbitPC.Tests.csproj --nologo` → **63 passed**, 0 failed, 0 skipped.
 - **Release APK build:** `:phoneApp:assembleRelease :wearApp:assembleRelease :tvApp:assembleRelease --console=plain --no-daemon` → **BUILD SUCCESSFUL in 11m37s**.
@@ -21,7 +21,7 @@ Last updated: 2026-12-31 (Kova v1.0 release).
 
 ## Release
 - Tag: `v1.0` (existing `v1.0.0` is untouched).
-- GitHub release: `Kova v1.0` on `notdropkun/Orbit` with assets:
+- GitHub release: `Kova v1.0` on `notdropkun/Kova` with assets:
   `Kova-1.0-phone.apk`, `Kova-1.0-tv.apk`, `Kova-1.0-watch.apk`, `Kova-Setup-1.0.exe`.
 - Release notes include byte size and SHA-256 for every asset. README download table links
   to the four assets.

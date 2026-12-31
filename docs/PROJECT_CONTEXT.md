@@ -8,8 +8,8 @@ One Wear OS watch controls a **Windows PC**, an **Android phone** and an **Andro
 Visible product branding is **Kova**; internal identifiers (`OrbitPC`, `OrbitConfig`,
 `ORBITPC1`, `ORBITTV1`, `orbit_*` prefs, `BeaconTokens`, `BeaconGeneratedTokens`,
 `BeaconSurfaceMode`, module names) are preserved. Package ID stays
-`com.pieceofsheit.watchremote` on all three Android apps; the GitHub repository remains
-`notdropkun/Orbit`.
+`com.pieceofsheit.watchremote` on all three Android apps; the GitHub repository is
+`notdropkun/Kova` (renamed from `Orbit`).
 
 Direction is one-way by default: watch → PC/phone/TV. Targets reply only with pairing,
 status, battery, app lists, text-entry results and acknowledgements. The fixed,
