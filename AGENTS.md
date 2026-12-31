@@ -67,7 +67,7 @@ read the file manually.
   ECDH P-256 + 6-digit SAS + HMAC-SHA256 frames.
 - Keep `applicationId com.pieceofsheit.watchremote` for `wearApp`, `phoneApp` and `tvApp`
   (all three currently share it; wear data layer depends on it). Do not rename the GitHub
-  repository (`notdropkun/Orbit`) or package IDs.
+  repository (`notdropkun/Kova`) or package IDs.
 - Phone `INTERNET` is allowed only for local Wi-Fi PC Screen discovery/mirror/control and
   local file beam. Never add cloud accounts, analytics or remote telemetry. Keep server-side
   LAN checks (private/loopback only).

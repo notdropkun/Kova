@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/notdropkun/Orbit/releases/tag/v1.0"><img src="https://img.shields.io/badge/Download-Kova%201.0-3DDC97?style=for-the-badge&labelColor=0A1224" alt="Download Kova 1.0"></a>
+  <a href="https://github.com/notdropkun/Kova/releases/tag/v1.0"><img src="https://img.shields.io/badge/Download-Kova%201.0-3DDC97?style=for-the-badge&labelColor=0A1224" alt="Download Kova 1.0"></a>
   <img src="https://img.shields.io/badge/Wear%20OS-3%2B-64D2FF?style=for-the-badge&labelColor=0A1224" alt="Wear OS 3+">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-3DDC97?style=for-the-badge&labelColor=0A1224" alt="Windows 10 / 11">
   <img src="https://img.shields.io/badge/Android-TV-B388FF?style=for-the-badge&labelColor=0A1224" alt="Android TV">
@@ -94,16 +94,16 @@ Shared protocol codecs, crypto, theme tokens and synthesized sound cues live in 
 
 ## Download & install
 
-All release files are on the **[Kova v1.0 release](https://github.com/notdropkun/Orbit/releases/tag/v1.0)**.
+All release files are on the **[Kova v1.0 release](https://github.com/notdropkun/Kova/releases/tag/v1.0)**.
 
 | Device | Release asset | Size | SHA-256 |
 | --- | --- | --- | --- |
-| Android phone (Android 8+) | [`Kova-1.0-phone.apk`](https://github.com/notdropkun/Orbit/releases/download/v1.0/Kova-1.0-phone.apk) | 2,616,849 B | `A5B1F88DE4FD03220B06D858BD2ADA893552822F57DCDB0640C5C6C043524FE9` |
-| Android TV / Google TV | [`Kova-1.0-tv.apk`](https://github.com/notdropkun/Orbit/releases/download/v1.0/Kova-1.0-tv.apk) | 950,212 B | `83A78CE4E8C8A93B553D6622E1F437DD94048AF719592A69C30FE7609C6B1149` |
-| Wear OS 3+ watch | [`Kova-1.0-watch.apk`](https://github.com/notdropkun/Orbit/releases/download/v1.0/Kova-1.0-watch.apk) | 3,451,485 B | `79883B37BDADD01BB6AE0457689537434F49025C0409514611B3CA30065E7C71` |
-| Windows 10 / 11 PC | [`Kova-Setup-1.0.exe`](https://github.com/notdropkun/Orbit/releases/download/v1.0/Kova-Setup-1.0.exe) | 234,524,145 B | `50755B0361B1CF177536019C5A612A9D29A3A27DECA35F2F5C61D71CBCCF6A58` |
+| Android phone (Android 8+) | [`Kova-1.0-phone.apk`](https://github.com/notdropkun/Kova/releases/download/v1.0/Kova-1.0-phone.apk) | 2,616,849 B | `A5B1F88DE4FD03220B06D858BD2ADA893552822F57DCDB0640C5C6C043524FE9` |
+| Android TV / Google TV | [`Kova-1.0-tv.apk`](https://github.com/notdropkun/Kova/releases/download/v1.0/Kova-1.0-tv.apk) | 950,212 B | `83A78CE4E8C8A93B553D6622E1F437DD94048AF719592A69C30FE7609C6B1149` |
+| Wear OS 3+ watch | [`Kova-1.0-watch.apk`](https://github.com/notdropkun/Kova/releases/download/v1.0/Kova-1.0-watch.apk) | 3,451,485 B | `79883B37BDADD01BB6AE0457689537434F49025C0409514611B3CA30065E7C71` |
+| Windows 10 / 11 PC | [`Kova-Setup-1.0.exe`](https://github.com/notdropkun/Kova/releases/download/v1.0/Kova-Setup-1.0.exe) | 234,524,145 B | `50755B0361B1CF177536019C5A612A9D29A3A27DECA35F2F5C61D71CBCCF6A58` |
 
-Every Android package ID is **`com.pieceofsheit.watchremote`** with `versionCode 1` / `versionName 1.0`. The APKs are release builds signed for sideloading. The Windows app version is **1.0** (`Kova.exe`, built and installed by `Kova-Setup-1.0.exe`).
+Every Android package ID is **`com.pieceofsheit.watchremote`** with `versionCode 1` / `versionName 1.0`. The APKs are release builds signed with the Android debug certificate for sideloading. The Windows app version is **1.0** (`Kova.exe`, built and installed by `Kova-Setup-1.0.exe`).
 
 ### 1. Install the Windows PC app
 
