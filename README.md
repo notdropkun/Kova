@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/kova-banner.png" alt="Kova — your watch, in control" width="100%">
+  <img src="docs/images/kova-hero.png" alt="Kova - one watch, every screen" width="100%">
 </p>
 
 <p align="center">
@@ -74,9 +74,7 @@ Shared protocol codecs, crypto, theme tokens and synthesized sound cues live in 
 
 ## Screenshots
 
-<p align="center">
-  <img src="docs/images/kova-icon-strip.png" alt="Kova icon strip and palette" width="100%">
-</p>
+Real captures from the shipping builds, on Windows 10 / 11, Android 8+, Wear OS 3+ and Android TV.
 
 | Windows PC | Android phone |
 | :---: | :---: |
