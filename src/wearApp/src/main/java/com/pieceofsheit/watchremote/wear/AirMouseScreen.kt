@@ -138,6 +138,7 @@ fun AirMouseScreen(
     var dragHeld by remember { mutableStateOf(false) }
     var twoFingerActive by remember { mutableStateOf(false) }
     var holdJob by remember { mutableStateOf<Job?>(null) }
+    var lastRightClickMs by remember { mutableStateOf(0L) }
     var rotaryFocusTick by remember { mutableStateOf(0) }
 
     val airMouse = remember {
@@ -366,10 +367,14 @@ fun AirMouseScreen(
             airMouse.button(down = false)
             dragHeld = false
             airMouse.resume()
-        } else if (airMouse.click(right = true)) {
-            resumeAfterClick()
         } else {
-            airMouse.resume()
+            val now = System.currentTimeMillis()
+            if (now - lastRightClickMs >= 350L && airMouse.click(right = true)) {
+                lastRightClickMs = now
+                resumeAfterClick()
+            } else {
+                airMouse.resume()
+            }
         }
     }
 
@@ -448,7 +453,10 @@ fun AirMouseScreen(
                                     }
                                     second -> onTwoFingerUp()
                                     tap -> {
-                                        airMouse.click(right = false)
+                                        if (airMouse.click(right = false)) {
+                                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            OrbitSoundEngine.play(context, OrbitCue.TAP, 0.35f)
+                                        }
                                         resumeAfterClick()
                                     }
                                     else -> airMouse.resume()
@@ -477,10 +485,9 @@ fun AirMouseScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 12.dp, vertical = 48.dp),
+                .padding(horizontal = 16.dp, vertical = 34.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
             OrbitHeaderBar(
                 title = if (isTv) "tv://mouse" else "win://mouse",
@@ -550,6 +557,23 @@ fun AirMouseScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
+                ActionChip(
+                    label = "Click",
+                    selected = true,
+                    modifier = Modifier.weight(1.2f),
+                ) {
+                    airMouse.freeze()
+                    if (airMouse.click(right = false)) {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        OrbitSoundEngine.play(context, OrbitCue.TAP, 0.4f)
+                        hint = "Left click"
+                        scope.launch {
+                            delay(700)
+                            if (hint == "Left click") hint = null
+                        }
+                    }
+                    resumeAfterClick()
+                }
                 ActionChip(
                     label = "Center",
                     modifier = Modifier.weight(1f),
@@ -1149,7 +1173,7 @@ private fun CalibrationScrim(content: @Composable ColumnScope.() -> Unit) {
             verticalArrangement = Arrangement.spacedBy(4.dp),
             modifier = Modifier
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 12.dp, vertical = 44.dp),
+                .padding(horizontal = 16.dp, vertical = 44.dp),
             content = content,
         )
     }
@@ -1305,7 +1329,18 @@ internal fun TypingOverlay(
             }
             BasicTextField(
                 value = text,
-                onValueChange = onTextChange,
+                onValueChange = { next ->
+                    if (!multiline && next.contains('\n')) {
+                        val cleaned = next.replace("\r", "").replace("\n", "")
+                        onTextChange(cleaned)
+                        if (cleaned.isNotEmpty()) {
+                            keyboard?.hide()
+                            currentOnSend()
+                        }
+                    } else {
+                        onTextChange(next)
+                    }
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(focusRequester)

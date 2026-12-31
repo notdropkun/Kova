@@ -8,8 +8,8 @@ public static class Log
     private static readonly object Gate = new();
     private static string _path = System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "Orbit",
-        "orbit.log");
+        "Kova",
+        "kova.log");
 
     public static string Path => _path;
 

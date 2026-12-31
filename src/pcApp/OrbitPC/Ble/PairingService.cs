@@ -35,18 +35,22 @@ public sealed class PairingService
             }
         };
 
-        watcher.Start();
         try
         {
+            watcher.Start();
             await Task.Delay(timeout, token);
         }
         catch (OperationCanceledException)
         {
             // Return what was found before the caller gave up.
         }
+        catch (System.Runtime.InteropServices.COMException ex) when (ex.HResult == unchecked((int)0x800710DF))
+        {
+            throw new InvalidOperationException("Bluetooth is turned off or not ready. Turn on Bluetooth on your PC and try again.");
+        }
         finally
         {
-            watcher.Stop();
+            try { watcher.Stop(); } catch { }
         }
 
         lock (names)

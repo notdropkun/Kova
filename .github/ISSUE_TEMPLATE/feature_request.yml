@@ -34,5 +34,5 @@ body:
       options:
         - label: This keeps control one-way from the watch (no new PC/phone control of the watch)
           required: true
-        - label: This does not need INTERNET permission on the phone app
+        - label: Any phone INTERNET use stays limited to local Wi-Fi PC Screen/beam (no accounts, ads or telemetry)
           required: true

@@ -11,7 +11,8 @@ public sealed class OrbitConfig
     public string? TokenHex { get; set; }
     public int Sensitivity { get; set; } = 1;
     public string Accent { get; set; } = "Blue";
-    public bool PcSounds { get; set; }
+    public bool PcSounds { get; set; } = true;
+    public bool RightClickGuard { get; set; } = true;
 
     [JsonIgnore]
     public bool Paired => !string.IsNullOrEmpty(TokenHex);

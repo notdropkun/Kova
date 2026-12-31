@@ -81,7 +81,7 @@ public sealed class LanServer : IDisposable
     /// <summary>Every file acknowledgement received from the watch.</summary>
     public event Action<LanFileAck>? FileAckReceived;
 
-    /// <summary>A file sent by the watch has been saved under Downloads\Orbit.</summary>
+    /// <summary>A file sent by the watch has been saved under Downloads\Kova.</summary>
     public event Action<LanReceivedFile>? FileReceived;
 
     public LanStatus Status => _status;
@@ -587,7 +587,7 @@ public sealed class LanServer : IDisposable
                         }
                         try
                         {
-                            var tempDir = Path.Combine(Path.GetTempPath(), "Orbit");
+                            var tempDir = Path.Combine(Path.GetTempPath(), "Kova");
                             Directory.CreateDirectory(tempDir);
                             var tempPath = Path.Combine(tempDir, $"lan-in-{meta.Id}.part");
                             var output = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None);
@@ -770,7 +770,7 @@ public sealed class LanServer : IDisposable
     private static string DownloadsOrbitDir() => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
         "Downloads",
-        "Orbit");
+        "Kova");
 
     private static bool HasRoomFor(long size, out string error)
     {

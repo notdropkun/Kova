@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest `main` branch is supported with security fixes.
+Only the latest `main` branch and latest release are supported with security fixes.
 
 ## Report a vulnerability privately
 
@@ -21,7 +21,8 @@ Please keep reports private until a fix is released. Expect an initial reply wit
 
 - Pairing or authentication bypass between watch and PC, phone or TV
 - Paths that let a PC, phone or TV act on the watch outside the approved watch-action allowlist
-- TV LAN crypto issues (ECDH P-256, SAS, HMAC-SHA256 frames), LAN address checks
+- TV/PC LAN crypto issues (ECDH P-256, SAS, HMAC-SHA256 frames), LAN address checks
+- Phone local-Wi-Fi desktop server/stream accepting non-private or unauthorized peers
 - Permission bypass, intent redirection or exported components in the Android apps
 - Remote code execution, path traversal or unsafe file handling in file beam features
 - Secret leakage: API keys, pairing tokens, logs or stored credentials

@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.Intent
 
 /**
- * Automatically starts Orbit's TV service when the Android TV boots or updates.
+ * Automatically starts Kova's TV service when the Android TV boots or updates.
  */
 class TvBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {

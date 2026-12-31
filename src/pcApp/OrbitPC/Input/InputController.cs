@@ -28,11 +28,45 @@ public sealed class InputController
 
     private double _remX;
     private double _remY;
+    private long _lastRightClickMs;
+
+    /// <summary>
+    /// When enabled, suppresses accidental phantom right-clicks (and rapid right-click
+    /// jitter under 400 ms) caused by inadvertent watch bezel or two-finger palm touches.
+    /// </summary>
+    public bool RightClickGuard { get; set; } = true;
 
     private const ushort VkReturn = 0x0D;
+    private const ushort VkEscape = 0x1B;
+    private const ushort VkBack = 0x08;
+    private const ushort VkTab = 0x09;
+    private const ushort VkMenu = 0x12; // Alt
+    private const ushort VkVolumeMute = 0xAD;
+    private const ushort VkVolumeDown = 0xAE;
+    private const ushort VkVolumeUp = 0xAF;
     private const ushort VkMediaNextTrack = 0xB0;
     private const ushort VkMediaPrevTrack = 0xB1;
     private const ushort VkMediaPlayPause = 0xB3;
+
+    public void VolumeMute() => KeyPress(VkVolumeMute);
+    public void VolumeUp() => KeyPress(VkVolumeUp);
+    public void VolumeDown() => KeyPress(VkVolumeDown);
+    public void EscapeKey() => KeyPress(VkEscape);
+    public void BackspaceKey() => KeyPress(VkBack);
+    public void EnterKey() => KeyPress(VkReturn);
+
+    private static void KeyPress(ushort vk) => Send(
+        new Input { Type = InputKeyboard, Data = new InputUnion { Keyboard = new KeyboardInput { VirtualKey = vk } } },
+        new Input { Type = InputKeyboard, Data = new InputUnion { Keyboard = new KeyboardInput { VirtualKey = vk, Flags = KeyUp } } });
+
+    public void AltTab()
+    {
+        Send(
+            new Input { Type = InputKeyboard, Data = new InputUnion { Keyboard = new KeyboardInput { VirtualKey = VkMenu } } },
+            new Input { Type = InputKeyboard, Data = new InputUnion { Keyboard = new KeyboardInput { VirtualKey = VkTab } } },
+            new Input { Type = InputKeyboard, Data = new InputUnion { Keyboard = new KeyboardInput { VirtualKey = VkTab, Flags = KeyUp } } },
+            new Input { Type = InputKeyboard, Data = new InputUnion { Keyboard = new KeyboardInput { VirtualKey = VkMenu, Flags = KeyUp } } });
+    }
 
     /// <summary>
     /// Moves the cursor by a relative delta using absolute injection. This keeps
@@ -77,25 +111,33 @@ public sealed class InputController
         });
     }
 
-    public void Click(bool right)
+    public void Click(bool right, bool bypassGuard = false)
     {
-        Send(
-            new Input
+        if (right && !bypassGuard)
+        {
+            if (RightClickGuard) return;
+            var now = Environment.TickCount64;
+            if (now - _lastRightClickMs < 450) return;
+            _lastRightClickMs = now;
+        }
+        var downFlag = right ? RightDown : LeftDown;
+        var upFlag = right ? RightUp : LeftUp;
+        Send(new Input
+        {
+            Type = InputMouse,
+            Data = new InputUnion { Mouse = new MouseInput { Flags = downFlag } },
+        });
+        // Separate Down and Up by 18 ms so Windows shell, Chrome, and UWP apps
+        // never drop zero-duration clicks.
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(18).ConfigureAwait(false);
+            Send(new Input
             {
                 Type = InputMouse,
-                Data = new InputUnion
-                {
-                    Mouse = new MouseInput { Flags = right ? RightDown : LeftDown },
-                },
-            },
-            new Input
-            {
-                Type = InputMouse,
-                Data = new InputUnion
-                {
-                    Mouse = new MouseInput { Flags = right ? RightUp : LeftUp },
-                },
+                Data = new InputUnion { Mouse = new MouseInput { Flags = upFlag } },
             });
+        });
     }
 
     /// <summary>
@@ -121,6 +163,7 @@ public sealed class InputController
 
     public void MouseButton(bool right, bool down)
     {
+        if (right && RightClickGuard) return;
         var flags = right
             ? (down ? RightDown : RightUp)
             : (down ? LeftDown : LeftUp);

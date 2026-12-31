@@ -85,7 +85,7 @@ Write-Host "Watch: $WatchSerial -> wearApp-release.apk" -ForegroundColor Cyan
 if ($LASTEXITCODE -ne 0) { Write-Host 'Watch install failed.' -ForegroundColor Red; exit 1 }
 
 Write-Host "Copying TV APK to phone Download folder..." -ForegroundColor Cyan
-& $adb -s $PhoneSerial push $tvApk /sdcard/Download/Orbit-TV.apk
+& $adb -s $PhoneSerial push $tvApk /sdcard/Download/Kova-TV.apk
 if ($LASTEXITCODE -ne 0) { Write-Host 'TV APK copy failed.' -ForegroundColor Red; exit 1 }
 
-Write-Host 'Done: phone app installed, watch app installed, TV APK copied to phone Download/Orbit-TV.apk.' -ForegroundColor Green
+Write-Host 'Done: phone app installed, watch app installed, TV APK copied to phone Download/Kova-TV.apk.' -ForegroundColor Green

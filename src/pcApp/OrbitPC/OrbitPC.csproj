@@ -11,12 +11,17 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon>Assets\orbit.ico</ApplicationIcon>
-    <AssemblyName>Orbit</AssemblyName>
+    <ApplicationIcon>Assets\kova.ico</ApplicationIcon>
+    <AssemblyName>Kova</AssemblyName>
     <RootNamespace>OrbitPC</RootNamespace>
+    <Version>1.0.0</Version>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Product>Kova</Product>
+    <AssemblyTitle>Kova</AssemblyTitle>
+    <Company>notdropkun</Company>
   </PropertyGroup>
   <ItemGroup>
-    <Resource Include="Assets\orbit.ico" />
+    <Resource Include="Assets\kova.ico" />
     <EmbeddedResource Include="Assets\sounds\*.wav" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

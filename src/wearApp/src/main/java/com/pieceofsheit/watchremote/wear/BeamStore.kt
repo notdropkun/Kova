@@ -251,7 +251,7 @@ object BeamRepository {
         _install.value = BeamInstallState(id, phase, message)
         _notice.value = when (phase) {
             InstallPhase.INSTALLING -> "Installing…"
-            InstallPhase.NEEDS_PERMISSION -> "Allow app installs for Orbit"
+            InstallPhase.NEEDS_PERMISSION -> "Allow app installs for Kova"
             InstallPhase.INSTALLED -> "Installed"
             InstallPhase.FAILED -> message?.takeIf { it.isNotBlank() } ?: "Install failed"
         }

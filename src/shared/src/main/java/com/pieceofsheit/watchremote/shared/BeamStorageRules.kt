@@ -4,7 +4,7 @@ enum class BeamSourceChoice { MEDIASTORE, PRIVATE, MISSING }
 
 /** Pure storage decisions for watch audio in shared MediaStore vs app-private files. */
 object BeamStorageRules {
-    const val MEDIA_RELATIVE_DIR = "Music/Orbit"
+    const val MEDIA_RELATIVE_DIR = "Music/Kova"
     const val LOCATION_PRIVATE = "private"
     const val LOCATION_MEDIASTORE = "mediastore"
     private const val MAX_URI_CHARS = 512

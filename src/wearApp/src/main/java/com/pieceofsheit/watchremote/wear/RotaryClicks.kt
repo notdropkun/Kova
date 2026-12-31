@@ -1,11 +1,15 @@
 package com.pieceofsheit.watchremote.wear
 
 /**
- * Turns rotary deltas into discrete detents. One Galaxy Watch bezel detent is
- * about 120 Compose pixels; the remainder keeps slow turns from being lost.
+ * Converts rotary bezel scroll pixels into discrete click steps with a cooldown
+ * so accidental bezel brushes do not fire rapid ghost clicks.
  */
-internal class RotaryClicks(private val detentPixels: Float = 120f) {
+internal class RotaryClicks(
+    private val detentPixels: Float = 64f,
+    private val cooldownMs: Long = 260L,
+) {
     private var remainder = 0f
+    private var lastClickMs = 0L
 
     fun onScroll(delta: Float): Int {
         if (!delta.isFinite() || delta == 0f) return 0
@@ -23,9 +27,10 @@ internal class RotaryClicks(private val detentPixels: Float = 120f) {
      * Bezel direction to click: turning left (negative steps) is a left click,
      * turning right (positive steps) is a right click.
      */
-    fun clickRightForSteps(steps: Int): Boolean? = when {
-        steps < 0 -> false
-        steps > 0 -> true
-        else -> null
+    fun clickRightForSteps(steps: Int, nowMs: Long = System.currentTimeMillis()): Boolean? {
+        if (steps == 0) return null
+        if (nowMs - lastClickMs < cooldownMs) return null
+        lastClickMs = nowMs
+        return steps > 0
     }
 }

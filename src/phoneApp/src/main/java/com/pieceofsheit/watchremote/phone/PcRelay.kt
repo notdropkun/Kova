@@ -6,9 +6,9 @@ import com.pieceofsheit.watchremote.shared.Paths
 import com.pieceofsheit.watchremote.shared.RelayRequest
 
 /**
- * Phone -> PC commands pass through the watch over the Wear data layer, so the
- * phone still needs no INTERNET permission. The watch forwards over its
- * encrypted LAN session.
+ * Phone -> PC commands pass through the watch over the Wear data layer. The
+ * watch forwards over its encrypted LAN session. (The phone's own INTERNET
+ * permission is reserved for local Wi-Fi PC Screen/beam.)
  */
 object PcRelay {
     private val allowed = setOf(

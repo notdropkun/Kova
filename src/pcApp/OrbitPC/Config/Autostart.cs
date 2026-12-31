@@ -5,7 +5,7 @@ namespace OrbitPC.Config;
 public static class Autostart
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string ValueName = "Orbit";
+    private const string ValueName = "Kova";
 
     public static string BuildCommand(string exePath) => $"\"{exePath}\" --tray";
 

@@ -59,7 +59,7 @@ class OrbitCueGate(
 }
 
 /**
- * Orbit's cue player.
+ * Kova's cue player.
  *
  * The four cues the listener meets at a link boundary — connecting, connected,
  * disconnected and inspect — are recorded instruments shipped in `res/raw`.

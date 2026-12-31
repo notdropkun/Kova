@@ -5,6 +5,15 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// CI release signing: set by the release workflow from repository secrets.
+// Local builds without these variables keep the debug certificate (sideload only).
+val orbitKeystorePath = System.getenv("ORBIT_KEYSTORE_PATH")
+val orbitKeystorePassword = System.getenv("ORBIT_KEYSTORE_PASSWORD")
+val orbitKeyAlias = System.getenv("ORBIT_KEY_ALIAS")
+val orbitKeyPassword = System.getenv("ORBIT_KEY_PASSWORD")
+val hasOrbitSigning = listOf(orbitKeystorePath, orbitKeystorePassword, orbitKeyAlias, orbitKeyPassword)
+    .all { !it.isNullOrBlank() }
+
 android {
     namespace = "com.pieceofsheit.watchremote.tv"
     compileSdk = 37
@@ -17,11 +26,26 @@ android {
         versionName = "1.0"
     }
 
+    signingConfigs {
+        if (hasOrbitSigning) {
+            create("orbit") {
+                storeFile = file(orbitKeystorePath!!)
+                storePassword = orbitKeystorePassword
+                keyAlias = orbitKeyAlias
+                keyPassword = orbitKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasOrbitSigning) {
+                signingConfigs.getByName("orbit")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",

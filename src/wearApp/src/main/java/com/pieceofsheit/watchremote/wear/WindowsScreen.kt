@@ -131,7 +131,7 @@ fun WindowsScreen(
         ScalingLazyColumn(
             modifier = Modifier.fillMaxSize(),
             state = rememberScalingLazyListState(),
-            contentPadding = PaddingValues(start = 10.dp, end = 10.dp, top = 34.dp, bottom = 32.dp),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 36.dp, bottom = 36.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -323,7 +323,7 @@ fun WindowsScreen(
                                     color = OrbitColor.Text,
                                 )
                                 Text(
-                                    text = "Start Orbit on your PC, then pair here.",
+                                    text = "Start Kova on your PC, then pair here.",
                                     color = OrbitColor.Muted,
                                     fontSize = 11.sp,
                                 )
@@ -567,7 +567,7 @@ private fun PcAppPickerScreen(
         ScalingLazyColumn(
             modifier = Modifier.fillMaxSize(),
             state = rememberScalingLazyListState(),
-            contentPadding = PaddingValues(start = 10.dp, end = 10.dp, top = 34.dp, bottom = 32.dp),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 36.dp, bottom = 36.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

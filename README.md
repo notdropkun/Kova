@@ -1,305 +1,283 @@
 <p align="center">
-  <img src="banner.svg" alt="Orbit — One watch. Every screen." width="100%">
+  <img src="docs/images/kova-banner.png" alt="Kova — your watch, in control" width="100%">
 </p>
 
 <p align="center">
-  <b>Turn one Wear OS watch into a fast, local controller for your Windows PC, Android phone and Android TV.</b><br>
-  No accounts. No cloud. No internet permission on the phone app.
+  <b>One Wear OS watch. Four surfaces. A quieter way to control your Windows PC, Android phone and Android TV.</b><br>
+  No accounts, no ads, no telemetry — and no cloud dependency for local control.
 </p>
 
 <p align="center">
-  <a href="https://github.com/notdropkun/Orbit/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/Download-v1.0.0-3DDC97?style=for-the-badge&labelColor=0A1224" alt="Download v1.0.0"></a>
+  <a href="https://github.com/notdropkun/Orbit/releases/tag/v1.0"><img src="https://img.shields.io/badge/Download-Kova%201.0-3DDC97?style=for-the-badge&labelColor=0A1224" alt="Download Kova 1.0"></a>
   <img src="https://img.shields.io/badge/Wear%20OS-3%2B-64D2FF?style=for-the-badge&labelColor=0A1224" alt="Wear OS 3+">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-3DDC97?style=for-the-badge&labelColor=0A1224" alt="Windows 10 / 11">
   <img src="https://img.shields.io/badge/Android-TV-B388FF?style=for-the-badge&labelColor=0A1224" alt="Android TV">
   <img src="https://img.shields.io/badge/License-MIT-8FA8FF?style=for-the-badge&labelColor=0A1224" alt="MIT License">
-  <img src="https://img.shields.io/badge/Tests-268%20passing-3DDC97?style=for-the-badge&labelColor=0A1224" alt="268 unit tests passing">
-  <img src="https://img.shields.io/badge/Cloud-Zero-64D2FF?style=for-the-badge&labelColor=0A1224" alt="Zero cloud">
+  <img src="https://img.shields.io/badge/Tests-272%20passing-3DDC97?style=for-the-badge&labelColor=0A1224" alt="272 unit tests passing">
 </p>
 
 <p align="center">
-  <a href="#-visual-tour">Visual tour</a> ·
-  <a href="#-how-it-works">How it works</a> ·
-  <a href="#-quick-start">Quick start</a> ·
-  <a href="#-features">Features</a> ·
-  <a href="#-customize-with-ai">Customize with AI</a> ·
-  <a href="#-build-from-source">Build</a> ·
-  <a href="#-security--privacy">Security</a>
+  <a href="#what-is-kova">What is Kova</a> ·
+  <a href="#why-kova">Why Kova</a> ·
+  <a href="#four-surfaces">Four surfaces</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#download--install">Download &amp; install</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#tech-stack">Tech stack</a> ·
+  <a href="#security--privacy">Security</a> ·
+  <a href="#build-from-source">Build</a>
 </p>
 
 ---
 
-## ✨ Why Orbit
+## What is Kova
 
-- **One controller, four devices.** Your watch drives a Windows PC over Bluetooth LE, an Android phone over the Wear OS Data Layer, and an Android TV over your local Wi-Fi.
-- **Private by design.** The phone app has **0 `INTERNET` permissions**. PC links use Bluetooth LE only. TV links stay on private local network addresses with ECDH + HMAC encryption.
-- **Built for the wrist.** Round-screen layouts, adaptive hub, air mouse with wrist pointing, bezel clicks and a `Orbit Shortcuts` tile.
-- **Open to changes.** Full source, build scripts and project skills are in the repo. Give it to any AI coding assistant and ask for the feature you want — see [Customize with AI](#-customize-with-ai).
+Kova turns a **Wear OS 3+ watch** into a fast, local controller for the screens around you:
+
+- **Windows PC** — Bluetooth LE GATT for cursor, clicks, typing, media and window control, plus an encrypted local Wi-Fi link for files, text and watch actions.
+- **Android phone** — Wear OS Data Layer for media, volume, ringer, flashlight, routines, file beam and watch actions, plus a local Wi-Fi **PC Screen** that mirrors and controls your Windows desktop from the phone.
+- **Android TV / Google TV** — encrypted local Wi-Fi remote with an absolute air-mouse overlay, D-pad, keyboard and app launcher.
+
+The watch is the controller. Targets reply only with pairing, status, battery, app lists, text-entry results and acknowledgements. The single exception is the fixed, revocable **watch-action allowlist** that you approve on the watch under **Settings → Controller access**.
+
+Kova uses the **Pearl & Ice** dark palette and **Pearl & Gold** light palette, with the same identity across watch, phone, TV and Windows.
 
 ---
 
-## 📸 Visual tour
+## Why Kova
+
+- **One controller, four surfaces.** Your wrist replaces juggling a remote, a mouse and a phone.
+- **Local by default.** No Kova account, no ads, no telemetry. PC links use direct Bluetooth LE or your private LAN; TV links stay on private RFC 1918 addresses with ECDH P-256 + HMAC-SHA256.
+- **Phone `INTERNET` is for local Wi-Fi only.** The Android app declares `INTERNET` so **PC Screen** can discover, mirror and control a Windows PC on the same Wi-Fi network, and so file beam can use the local link. Kova does not send usage data anywhere.
+- **Built for the wrist.** Adaptive round-screen hub, absolute air mouse with calibration slots, bezel clicks, keyboards and two watch tiles. No accidental dwell or wrist-twist clicks.
+- **Super Device flow.** The phone's Hub shows a Super Device area where discovered PCs and the watch are dragged together to connect, mirror or beam.
+- **Open and hackable.** Full source, build scripts and project skills live in the repo — hand them to an AI coding assistant and ask for the tweak you want.
+
+---
+
+## Four surfaces
 
 <p align="center">
-  <img src="mockups/orbit-hero.png" alt="Orbit hero — watch with PC, phone and TV" width="92%">
+  <img src="docs/images/kova-device-lineup.png" alt="Kova on Windows, Android phone, Wear OS watch and Android TV" width="100%">
 </p>
 
-| Watch → Windows PC | Watch → Android Phone |
-| :---: | :---: |
-| ![Watch to Windows PC](mockups/mockup-watch-pc.png) | ![Watch to Android Phone](mockups/mockup-watch-phone.png) |
-| **Bluetooth LE GATT**<br>Air Mouse · typing · media · window controls · app launcher | **Wear OS Data Layer · 0 INTERNET**<br>Media · volume · ringer · flashlight · routines |
-
-| Watch → Android TV | Watch hub & Shortcuts tile |
-| :---: | :---: |
-| ![Watch to Android TV](mockups/mockup-watch-tv.png) | ![Watch hub and Orbit Shortcuts tile](mockups/mockup-watch-experience.png) |
-| **Private Wi-Fi LAN · ECDH + HMAC**<br>Absolute Air Mouse · D-pad · bezel scroll · keyboard | **Adaptive hub · Orbit Shortcuts tile**<br>Shows only devices you can use |
-
----
-
-## 🧭 How it works
-
-<p align="center">
-  <img src="icons/orbit-ecosystem-map.png" alt="Orbit architecture map" width="100%">
-</p>
-
-```mermaid
-flowchart LR
-    W["⌚ Wear OS watch<br/>Controller hub"]
-    PC["🖥️ Windows PC<br/>Orbit.exe"]
-    PH["📱 Android phone<br/>Orbit app"]
-    TV["📺 Android TV<br/>Orbit app"]
-
-    W -->|"Bluetooth LE GATT<br/>pair code + token"| PC
-    W -->|"Wear OS Data Layer<br/>0 INTERNET on phone"| PH
-    W -->|"Private Wi-Fi LAN<br/>ECDH P-256 + HMAC"| TV
-```
-
-Orbit follows a strict **watch-at-the-center** design. The watch sends commands to the PC, phone and TV. Target devices reply only with pairing, status, battery, app lists, text-entry results and acknowledgements. The single exception is the fixed **watch-action allowlist**, which each controller can use only after you approve it on the watch under **Settings → Controller access**.
-
-| Device | Module | Build | Link | Main use |
-| --- | --- | --- | --- | --- |
-| **Samsung Galaxy Watch / Wear OS 3+** | `src/wearApp` | `binaries/watch/Orbit-Watch.apk` | Controller hub | Adaptive hub, Air Mouse, typing, tile, watch actions |
-| **Windows 10 / 11 PC** | `src/pcApp/OrbitPC` | built by `src/pcApp/build-pc.ps1` | Bluetooth LE GATT | Cursor, clicks, typing, media, window controls, app launcher, voice |
-| **Android 8+ phone** | `src/phoneApp` | `binaries/phone/Orbit-Phone.apk` | Wear OS Data Layer | Media, volume, ringer, flashlight, find phone, lock, routines |
-| **Android TV / Google TV** | `src/tvApp` | `binaries/tv/Orbit-TV.apk` | Local Wi-Fi LAN | Air Mouse, D-pad, bezel scroll, keyboard, app shortcuts |
-
-Shared protocol codecs, theme tokens and synthesized sound cues live in `src/shared`.
-
----
-
-## 🚀 Quick start
-
-### Download Orbit for Windows
-
-Download `OrbitSetup.exe` (installer) and `Orbit.exe` (standalone) from the [v1.0.0 release](https://github.com/notdropkun/Orbit/releases/tag/v1.0.0).
-
-### What is in the repo
-
-| File | In repo? | Notes |
+| Surface | Module | What it gives you |
 | --- | --- | --- |
-| `binaries/watch/Orbit-Watch.apk` | ✅ | Release APK for the watch |
-| `binaries/phone/Orbit-Phone.apk` | ✅ | Release APK for the phone |
-| `binaries/tv/Orbit-TV.apk` | ✅ | Release APK for Android TV |
-| `installer/Install-All.ps1` | ✅ | Interactive PC + ADB install helper |
-| `installer/OrbitSetup.exe` | Release asset | Over 100 MB, so it is on the [v1.0.0 release](https://github.com/notdropkun/Orbit/releases/tag/v1.0.0). You can also build it with `src/pcApp/build-pc.ps1`. |
-| `binaries/windows/Orbit.exe` | Release asset | Same 100 MB limit. Get it from the [v1.0.0 release](https://github.com/notdropkun/Orbit/releases/tag/v1.0.0), or build it from source. |
+| **Wear OS watch** | `src/wearApp` | Adaptive PC/Phone/TV/Settings hub, absolute Air Mouse with calibration, D-pad, keyboard, files &amp; music, watch actions, two Tiles |
+| **Windows PC** | `src/pcApp/OrbitPC` | BLE GATT server, encrypted Wi-Fi LAN server, phone desktop mirroring (`PhoneDesktopServer`), media bridge, window controls, files, tray |
+| **Android phone** | `src/phoneApp` | Hub with Super Device, **PC Screen** mirror/control over Wi-Fi, Watch actions, routines, media/ringer/flashlight, beam, permissions onboarding |
+| **Android TV** | `src/tvApp` | Accessibility pointer overlay, absolute Air Mouse, D-pad, bezel scrolling, keyboard, installed-app shortcuts, encrypted LAN pairing |
 
-> **Tip:** Use the **release** watch APK. Debug Compose builds drop frames on real watch hardware.
+Shared protocol codecs, crypto, theme tokens and synthesized sound cues live in `src/shared`.
 
-### Install the Android apps (ADB)
+---
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/images/kova-icon-strip.png" alt="Kova icon strip and palette" width="100%">
+</p>
+
+| Windows PC | Android phone |
+| :---: | :---: |
+| ![Kova on Windows](docs/images/kova-windows.png) | ![Kova on Android phone](docs/images/kova-phone.png) |
+| **Control Center**<br>Live telemetry · Pairing · Trackpad · Media · System · Keyboard · Wi-Fi LAN · Watch actions · Files | **Kova Hub**<br>Super Device · PC Screen · Beam to PC · Watch · Send · Settings |
+
+| Wear OS watch | Android TV |
+| :---: | :---: |
+| ![Kova on Wear OS](docs/images/kova-watch.png) | ![Kova on Android TV](docs/images/kova-tv.png) |
+| **Adaptive hub**<br>PC · Phone · TV · Settings wedges and tile shortcuts | **TV companion**<br>Pairing code · LAN remote server · Accessibility pointer |
+
+> Screenshots were captured on real builds of the Kova apps in emulators / Windows and sanitized to remove local network addresses and host names.
+
+---
+
+## Download & install
+
+All release files are on the **[Kova v1.0 release](https://github.com/notdropkun/Orbit/releases/tag/v1.0)**.
+
+| Device | Release asset | Size | SHA-256 |
+| --- | --- | --- | --- |
+| Android phone (Android 8+) | [`Kova-1.0-phone.apk`](https://github.com/notdropkun/Orbit/releases/download/v1.0/Kova-1.0-phone.apk) | 2,616,849 B | `A5B1F88DE4FD03220B06D858BD2ADA893552822F57DCDB0640C5C6C043524FE9` |
+| Android TV / Google TV | [`Kova-1.0-tv.apk`](https://github.com/notdropkun/Orbit/releases/download/v1.0/Kova-1.0-tv.apk) | 950,212 B | `83A78CE4E8C8A93B553D6622E1F437DD94048AF719592A69C30FE7609C6B1149` |
+| Wear OS 3+ watch | [`Kova-1.0-watch.apk`](https://github.com/notdropkun/Orbit/releases/download/v1.0/Kova-1.0-watch.apk) | 3,451,485 B | `79883B37BDADD01BB6AE0457689537434F49025C0409514611B3CA30065E7C71` |
+| Windows 10 / 11 PC | [`Kova-Setup-1.0.exe`](https://github.com/notdropkun/Orbit/releases/download/v1.0/Kova-Setup-1.0.exe) | 234,524,145 B | `50755B0361B1CF177536019C5A612A9D29A3A27DECA35F2F5C61D71CBCCF6A58` |
+
+Every Android package ID is **`com.pieceofsheit.watchremote`** with `versionCode 1` / `versionName 1.0`. The APKs are release builds signed for sideloading. The Windows app version is **1.0** (`Kova.exe`, built and installed by `Kova-Setup-1.0.exe`).
+
+### 1. Install the Windows PC app
+
+1. Download and run `Kova-Setup-1.0.exe`. It installs **Kova** with Start Menu and Desktop shortcuts, an uninstall entry, and optional start-with-Windows.
+2. Silent install: `Kova-Setup-1.0.exe --silent`. Uninstall: `Kova-Setup-1.0.exe --uninstall`.
+3. Turn on Windows **Bluetooth** for the watch link. Keep the PC and watch on the same Wi-Fi network when you want files, typing, watch actions or phone mirroring.
+4. Prefer a portable build? Run `powershell -ExecutionPolicy Bypass -File .\pcApp\build-pc.ps1` from `src/` to produce `src/pcApp/dist/Kova.exe` and the installer.
+
+### 2. Install the Android apps
+
+Enable **Developer options → USB debugging** (or wireless debugging) on the phone, TV and watch, then install with ADB:
 
 ```powershell
 adb devices -l
-# Wireless example:
-adb connect <DEVICE_IP>:<PORT>
 
-adb -s <WATCH_SERIAL> install -r .\binaries\watch\Orbit-Watch.apk
-adb -s <PHONE_SERIAL> install -r .\binaries\phone\Orbit-Phone.apk
-adb -s <TV_SERIAL>    install -r .\binaries\tv\Orbit-TV.apk
+# USB serials, or use `adb connect <IP>:<PORT>` for wireless debugging
+adb -s <WATCH_SERIAL> install -r .\binaries\watch\Kova-1.0-watch.apk
+adb -s <PHONE_SERIAL> install -r .\binaries\phone\Kova-1.0-phone.apk
+adb -s <TV_SERIAL>    install -r .\binaries\tv\Kova-1.0-tv.apk
 ```
 
-Or run `installer\Install-All.ps1` to install on several devices in one go. You need [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools) for ADB.
+On Android TV, you can also install the APK with `adb install -r` or a file manager. On the phone, open **Kova** once and step through the permissions onboarding (notifications, media access, accessibility for routines/lock, DND, unrestricted battery) before entering the Hub.
 
-### Build and install Orbit for Windows
+> Use the **release** watch APK, not a debug build — debug Compose builds drop frames on real watch hardware.
 
-Requires Windows 10 (build 19041+) or Windows 11, with the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0):
+### 3. Pair your devices
 
-```powershell
-cd src
-powershell -ExecutionPolicy Bypass -File .\pcApp\build-pc.ps1
-```
+1. **Windows PC (Bluetooth LE):** Open Kova on the watch → **Windows → Pair PC** (or **Pair Windows**). On the PC click **Pair watch**, select the watch, then confirm the same 6-digit code and tap **Approve** on the watch.
+2. **Windows PC over Wi-Fi (optional, for files/typing/watch actions/phone mirror):** Open **Settings → Controller access** on the watch to approve the PC. On the phone, open **PC Screen** on the same Wi-Fi network and select the discovered PC (or enter its IP) to connect.
+3. **Android phone (Wear OS Data Layer):** Pair the watch and phone in the Wear OS companion app first. On the phone open **Kova** and grant permissions; on the watch open **Phone → Pair Phone**. Nearby commands go directly through the data layer. If the watch is away, the Wear Data Layer may relay through Google's cloud unless you set the watch to **Settings → Internet commands → Local only**.
+4. **Android TV (Wi-Fi):** Put the watch and TV on the same Wi-Fi network → open Kova on the TV and enable the **accessibility service** → tap **Pair New Device** → approve the matching 6-digit code on the watch.
 
-This builds `Orbit.exe` and the `OrbitSetup.exe` installer. The installer adds Start Menu and Desktop shortcuts, can start Orbit with Windows, registers an uninstall entry, and can push the Android APKs over ADB. Silent mode: `OrbitSetup.exe --silent`. Uninstall: `OrbitSetup.exe --uninstall`.
-
-### Pair your devices
-
-1. **PC (Bluetooth LE):** Open Orbit on both devices → tap **Windows → Pair PC** on the watch → **Pair watch** on the PC → check the 6-digit code matches → tap **Approve** on the watch.
-2. **Phone (Wear OS Data Layer):** Link watch and phone in Galaxy Wearable / Wear OS first → open Orbit on the phone and grant permissions → turn on **Start with phone** → on the watch open **Phone → Pair Phone**.
-3. **Android TV (Wi-Fi):** Connect watch and TV to the same Wi-Fi network → turn on **Accessibility → Orbit** on the TV → tap **Pair New Device** on the TV → approve the matching 6-digit code on the watch.
-
-Full steps and every permission: [`docs/PAIRING_AND_SETUP.md`](docs/PAIRING_AND_SETUP.md) and [`docs/HOW_TO_USE.md`](docs/HOW_TO_USE.md).
+Full steps and permissions: [`docs/PAIRING_AND_SETUP.md`](docs/PAIRING_AND_SETUP.md) and [`docs/HOW_TO_USE.md`](docs/HOW_TO_USE.md). If a device misbehaves, see [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md).
 
 ---
 
-## 🎛 Features
+## Features
 
 <details open>
-<summary><b>⌚ Watch — controller hub</b></summary>
+<summary><b>⌚ Wear OS watch — controller hub</b></summary>
 
-- **Adaptive hub:** two wedges (PC upper-left, Phone lower-right) with a centre Settings circle when no TV is present. When a TV is paired or found, the hub becomes four wedges (PC top, Android right, TV bottom, Settings left). A found TV shows a Pair/Later prompt and a 6-digit confirm card.
-- **Air Mouse (PC and TV):** point with your wrist, single-tap or bezel-left for left click, two-finger tap or bezel-right for right click, two-finger hold to drag, **Center** to snap the cursor back. Round-screen layouts scroll with safe top/bottom padding.
-- **No accidental clicks:** dwell and wrist-twist clicks are removed. The pointer pauses when the watch screen dims or your wrist drops.
-- **Typing:** opens the watch keyboard (or voice dictation) and sends text to the PC (Wi-Fi when connected, else Bluetooth LE) or the TV.
-- **Bezel:** left click / right click on Air Mouse; scroll on the TV remote.
-- **`Orbit Shortcuts` tile:** shows up to three quick-launch buttons for connected devices.
-- **Settings:** themes, accents (Blue, Pink, Purple, Teal), sound cues, controller access. PC and TV calibrations are stored separately with three slots each.
+- **Adaptive hub:** two diagonal wedges (PC upper-left, Phone lower-right) with a centre Settings circle when no TV is present; four wedges (PC top, Android right, TV bottom, Settings left) when a TV is paired or discovered. A found TV shows a Pair/Later prompt and 6-digit confirm card.
+- **Air Mouse (PC and TV):** absolute wrist pointing with 3 calibration slots each, Slow/Normal/Fast range, **Center** snap, left/right click via tap or bezel, two-finger drag, and round-screen scrolling with safe padding.
+- **No accidental clicks:** dwell and wrist-twist clicks are removed. The pointer pauses when the screen dims or your wrist drops.
+- **Typing and voice:** watch keyboard or voice dictation sends text to the PC (Wi-Fi when connected, else Bluetooth LE) or TV. Voice is streamed as ADPCM and never written to a file.
+- **Files and music:** send files to the PC over LAN, beam files to the phone, and play audio stored on the watch. Received watch actions include ring, mute, timer, status with free RAM, and clean watch RAM.
+- **Tiles:** **Kova Shortcuts** shows up to three quick-launch buttons for connected devices; **Kova Quick** gives one-tap actions.
+- **Settings:** Pearl & Ice / Pearl & Gold theme, accent colour, sound cues, controller access, Internet commands / Local only, and device names.
 </details>
 
 <details>
 <summary><b>🖥️ Windows PC</b></summary>
 
-- Air Mouse cursor, clicks, drag and scroll through Windows input.
-- Unicode typing and media keys (previous, play/pause, next).
-- Window controls: minimize all, close all (safely skips Orbit and Explorer), lock PC.
-- PC app launcher for installed Start Menu apps.
-- Voice transcription card (optional, user-supplied provider key stored locally with Windows DPAPI).
-- File and music transfer with the watch over LAN.
-- System tray: close hides to tray; right-click for Open, Pair watch, Start with Windows, Open log, Quit.
+- **Control Center UI:** live telemetry (battery, connection state, MTU, LAN port), pairing card with 6-digit code, trackpad/sensitivity, media keys, system controls (minimize/close all, lock), keyboard status, Wi-Fi LAN card, watch actions and files/phone relay.
+- **Phone Desktop Server:** discovers and streams the desktop to the Kova phone app on private/loopback LAN addresses (UDP discovery port 41742, TCP stream port 41743) with pointer, relative move, scroll, text, window actions and file drop.
+- **Media bridge:** publishes now-playing from Windows media sessions to the watch and exposes watch-action controls.
+- **Files and relay:** receives watch files into Downloads, sends files/music to the watch, and relays approved phone⇄PC commands/text through the watch.
+- **Optional voice transcription:** brings your own provider key (OpenAI, Gemini, DeepSeek, OpenRouter or a custom OpenAI-compatible endpoint), stored locally with Windows DPAPI. Keys are entered only on the PC Voice card.
+- **Tray and autostart:** closing the window hides to the tray; right-click for Open, Pair watch, Start with Windows, Open log, Quit. The installer removes duplicate startup shortcuts.
 </details>
 
 <details>
 <summary><b>📱 Android phone</b></summary>
 
-- Media transport, volume, ringer mode (Normal / Vibrate / Silent), flashlight, find phone, lock/unlock, close apps, installed app launcher.
-- UI routines with one-tap templates (SOS, Hide, Find Phone) plus a recorder/editor.
-- File beam to the watch, music playback, battery and status.
-- Watch actions: ring, stop ring, mute, status (with free RAM), open music, timer, media, send text, clean watch RAM.
+- **Kova Hub:** Super Device cards, **PC Screen** (mirror + click, right-click, drag, scroll, fullscreen, window controls, type, send file), **Beam to PC**, **Watch** status and pairing, **Send** tab, **Settings**.
+- **Local Wi-Fi desktop:** scans for Kova PCs on the same network (or accepts a PC IP), streams the PC screen and sends mouse/keyboard/window commands and files. This is the only reason the app declares `INTERNET`.
+- **Watch control:** media transport, volume, ringer mode (Normal / Vibrate / Silent), flashlight, find phone, lock/unlock, routines with recorder/editor, file beam to/from the watch, battery and status.
+- **Watch actions:** ring, stop ring, status (with free RAM), mute, open music, clean watch RAM.
+- **Permissions onboarding:** notifications/background status, media notification access, accessibility, DND access, unrestricted battery — each with a direct status and fix button.
+- **Theme and sound:** Pearl & Ice / Pearl & Gold palette and accent sync, tactile sound cues, rename phone.
 </details>
 
 <details>
 <summary><b>📺 Android TV / Google TV</b></summary>
 
-- Absolute Air Mouse cursor overlay (`MOUSE_ABS` over encrypted local Wi-Fi).
-- D-pad remote, OK, Back, Home, play/pause, mute.
-- Bezel scrolling, keyboard text input and installed TV app shortcuts.
-- Pairing code card with ECDH P-256 key agreement, 6-digit SAS check and HMAC-SHA256 frames.
+- **Absolute Air Mouse** cursor overlay (`MOUSE_ABS` over encrypted local Wi-Fi) with click, drag, scroll and bezel support.
+- **D-pad remote**, OK, Back, Home, play/pause, mute, keyboard text input and installed TV app shortcuts.
+- **Encrypted pairing:** ECDH P-256 key agreement, 6-digit SAS check and HMAC-SHA256 authenticated frames; only private RFC 1918 addresses are accepted.
+- **Always reachable:** foreground keep-alive service and boot receiver; accessibility service injects cursor/nav/text on the TV main thread.
 </details>
 
 <details>
 <summary><b>🔐 Watch actions from PC and phone</b></summary>
 
-Approve a controller once on the watch under **Settings → Controller access**. Approved controllers can then send only these actions: ring watch, stop ring, mute/unmute, watch status, open music, timer 5 minutes, media play/pause, media next, send text, clean watch RAM. Each action is revocable and rate-limited.
+Approve a controller once on the watch under **Settings → Controller access**. Approved controllers can send only the fixed allowlist: ring watch, stop ring, mute/unmute cues, full watch mute, watch status, open a Kova screen, timer, media play/pause/next/previous, send text, clean watch RAM, and install a stored APK after watch consent. Each controller is revocable and rate-limited; unapproved requests wait for your approval.
 
-**Clean watch RAM** kills background processes of user-installed apps (not system apps), clears Orbit's temporary cache, runs garbage collection and reports free RAM.
+**Clean watch RAM** kills background processes of user-installed apps (not system apps), clears Kova's temporary cache, runs garbage collection and reports free RAM.
 </details>
 
 ---
 
-## 🤖 Customize with AI
+## Tech stack
 
-This repo carries its own rules and skills for AI coding assistants. Any capable assistant (Claude, Codex, Gemini, Cursor, Antigravity, OpenCode, and others) can read them and add features that respect the project's safety rules.
-
-| File | What it gives the AI |
+| Surface | Stack |
 | --- | --- |
-| [`AGENTS.md`](AGENTS.md) | Project rules, architecture, build and test gates |
-| [`AI_GUIDE.md`](AI_GUIDE.md) | Codebase map and safe modification recipes |
-| [`GEMINI.md`](GEMINI.md) | Pointer for Gemini CLI to `AGENTS.md` |
-| [`.agents/skills/`](.agents/skills/) | 38 project and Android skill guides |
-| [`docs/`](docs/) | Architecture, pairing, usage, test report, troubleshooting |
-
-**Starter prompt:**
-
-> Read `AGENTS.md`, `AI_GUIDE.md` and `docs/ARCHITECTURE.md`.
-> I want this change in `src/`: **[describe your feature or change]**.
-> Keep all invariants: app ID `com.pieceofsheit.watchremote`, phone app has `0 INTERNET`, one-way control with the approved watch-action allowlist, Wear Material 2 and release builds.
-> Add or update unit tests, run all Android and .NET tests plus release builds, and refresh the binaries.
-
----
-
-## 🛠 Build from source
-
-### Prerequisites
-
-- **Android:** JDK 17+ (Android Studio's `jbr` works) and Android SDK with `compileSdk 37`. Set `ANDROID_HOME`, or create `src/local.properties` with `sdk.dir=C\:\\path\\to\\Android\\Sdk`.
-- **Windows PC:** Windows 10/11 SDK and [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
-
-### Commands (run inside `src/`)
-
-```powershell
-# Android unit tests
-$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
-.\gradlew.bat :shared:testDebugUnitTest :phoneApp:testDebugUnitTest :wearApp:testDebugUnitTest --console=plain
-
-# Release APKs
-.\gradlew.bat :phoneApp:assembleRelease :wearApp:assembleRelease :tvApp:assembleRelease --console=plain
-
-# Windows unit tests and build
-dotnet test .\pcApp\OrbitPC.Tests\OrbitPC.Tests.csproj --nologo
-powershell -ExecutionPolicy Bypass -File .\pcApp\build-pc.ps1
-```
-
-Expected unit test counts: **shared 55, phone 47, wear 107, PC 59 = 268**. Unit tests passing is not hardware proof — see [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md) for what still needs a real device run.
+| **Shared** (`src/shared`) | Kotlin, `org.json`, JUnit, design tokens synced from `src/shared/design/beacon-tokens.json` |
+| **Watch** (`src/wearApp`) | Kotlin, Wear Compose Material 2 (`compose-material` 1.7.2), Tiles / ProtoLayout, Play Services Wearable |
+| **Phone** (`src/phoneApp`) | Kotlin, Jetpack Compose + Android Views/Material, Gradle |
+| **Android TV** (`src/tvApp`) | Kotlin, Compose TV Material, AccessibilityService overlay |
+| **Windows PC** (`src/pcApp/OrbitPC`) | C# WPF, .NET 8 (`net8.0-windows10.0.19041.0`), self-contained `win-x64` |
+| **Installer** (`src/pcApp/KovaInstaller`) | C# WPF, produces `Kova-Setup-1.0.exe` |
+| **Tests** | JUnit (shared 55, phone 47, wear 107 = 209 Android) + xUnit (63 PC) = **272 passing** |
+| **Toolchain** | AGP 9.5.3 · Gradle 9.6.0 · Kotlin 2.3.20 · compileSdk/targetSdk 37 · minSdk phone/TV 26, wear 30 |
 
 ### Source map
 
-| App | Path | Stack |
-| --- | --- | --- |
-| Shared protocol, crypto, theme, sounds | `src/shared` | Kotlin / `org.json` |
-| Watch | `src/wearApp` | Kotlin, Wear Compose Material 2, Tiles |
-| Phone | `src/phoneApp` | Kotlin, Android Views + Material |
-| Android TV | `src/tvApp` | Kotlin, Compose TV Material |
-| Windows PC | `src/pcApp/OrbitPC` | C# WPF, .NET 8 |
-| Installer | `src/pcApp/OrbitInstaller` | C# WPF |
-| Unit tests | `src/*/src/test`, `src/pcApp/OrbitPC.Tests` | JUnit / xUnit |
-
----
-
-## 🔒 Security & privacy
-
-- **No cloud accounts or telemetry.** Nothing is sent to the internet by Orbit. The optional voice card calls only the provider you configure, with your own key.
-- **No internet on the phone app.** `phoneApp` declares 0 `INTERNET` permissions. Keep it that way.
-- **Pairing is explicit.** Watch-side approve is the authorisation; the 6-digit code is a visual check. Three bad tokens clear the pairing. TV links use ECDH P-256 with a 6-digit SAS and HMAC-SHA256 frames.
-- **Private network only for TV.** `usesCleartextTraffic="false"` and RFC 1918 address checks.
-- **One-way control.** No PC or phone message can act on the watch outside the fixed watch-action allowlist.
-- **Secrets stay local.** API keys are entered only on the PC Voice card and stored with Windows DPAPI. Never commit keys, pairing tokens or logs.
-
-Found a security problem? Please report it privately — see [`SECURITY.md`](SECURITY.md).
-
----
-
-## 📁 Project structure
-
 ```text
 .
-├── README.md                  # You are here
+├── README.md                  # This file
 ├── AI_GUIDE.md                # Guide for AI coding assistants
 ├── AGENTS.md                  # Engineering rules and build/test gates
 ├── GEMINI.md                  # Pointer to AGENTS.md for Gemini CLI
 ├── CONTRIBUTING.md            # How to contribute
 ├── SECURITY.md                # How to report a vulnerability
 ├── LICENSE                    # MIT
-├── .agents/skills/            # 38 project + Android skill guides
+├── .agents/skills/            # Project and Android skill guides
 ├── .github/                   # Issue/PR templates and social preview
-├── binaries/                  # Prebuilt APKs (watch, phone, tv)
-├── installer/
-│   └── Install-All.ps1        # PC + ADB install helper
-├── icons/                     # App icons, TV banner, SVG icon set, architecture map
-├── mockups/                   # Product hero and device showcase images
+├── binaries/                  # Release APKs (watch, phone, tv); Windows exes are release assets
 ├── docs/                      # Architecture, usage, pairing, tests, troubleshooting
-└── src/                       # Full source tree (Gradle root + PC .NET solution)
-    ├── shared/                # Protocol, crypto, theme, sound
+│   └── images/                # README visuals and real device screenshots
+└── src/                       # Gradle root + PC .NET solution
+    ├── shared/                # Protocol, crypto, theme tokens, sound, watch-action rules
     ├── wearApp/               # Wear OS app
     ├── phoneApp/              # Android phone app
     ├── tvApp/                 # Android TV app
-    ├── pcApp/                 # Windows PC app, installer, tests
-    └── connect-*.ps1          # Wireless ADB helpers
+    ├── pcApp/                 # Windows PC app, KovaInstaller, OrbitPC.Tests
+    └── connect-*.ps1          # Optional wireless ADB helpers
 ```
 
-### Documentation
+### Build from source
+
+Prerequisites: JDK 17+ (Android Studio's `jbr` works), Android SDK with `compileSdk 37` (set `ANDROID_HOME` or create `src/local.properties` with `sdk.dir=...`), and the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+
+```powershell
+cd src
+
+# Android unit tests
+$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
+.\gradlew.bat :shared:testDebugUnitTest :phoneApp:testDebugUnitTest :wearApp:testDebugUnitTest --console=plain --no-daemon
+
+# Android release APKs
+.\gradlew.bat :phoneApp:assembleRelease :wearApp:assembleRelease :tvApp:assembleRelease --console=plain --no-daemon
+
+# Windows tests and build
+& 'C:\Program Files\dotnet\dotnet.exe' test .\pcApp\OrbitPC.Tests\OrbitPC.Tests.csproj --nologo
+powershell -ExecutionPolicy Bypass -File .\pcApp\build-pc.ps1
+```
+
+Release builds are written to `src/phoneApp/build/outputs/apk/release/phoneApp-release.apk`, `src/wearApp/...`, `src/tvApp/...`, `src/pcApp/dist/Kova.exe` and `src/pcApp/dist-installer/Kova-Setup-1.0.exe`. Set `ORBIT_KEYSTORE_PATH`, `ORBIT_KEYSTORE_PASSWORD`, `ORBIT_KEY_ALIAS` and `ORBIT_KEY_PASSWORD` to sign Android release builds with your own keystore; without them Gradle uses the debug certificate for sideloading. Never commit a keystore or its passwords.
+
+Unit tests passing is not hardware proof. See [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md) for what is verified and what still needs a real-device run.
+
+---
+
+## Security & privacy
+
+- **No Kova accounts, ads or telemetry.** Kova does not send usage analytics anywhere. The optional PC voice card contacts only the provider you configure with your own key.
+- **Phone `INTERNET` is scoped to local Wi-Fi.** The Android phone app declares `INTERNET`, `ACCESS_WIFI_STATE`, `ACCESS_NETWORK_STATE` and `CHANGE_WIFI_MULTICAST_STATE` so **PC Screen** can discover and control a Kova PC on the same private network and beam files over Wi-Fi. It is not used for cloud accounts or tracking. The PC desktop server accepts only private or loopback addresses.
+- **Wear Data Layer note:** the watch–phone link uses Google's Wear OS Data Layer, which may relay through Google's cloud when devices are apart. Set the watch to **Settings → Internet commands → Local only** to refuse away-from-phone sends.
+- **Explicit pairing.** Watch-side **Approve** is the authorisation; the 6-digit code is a visual check. One PC and one phone; three bad tokens clear pairing. TV pairing uses ECDH P-256, a 6-digit SAS and HMAC-SHA256 frames.
+- **Private network only.** TV/Wi-Fi traffic uses RFC 1918 address checks and `usesCleartextTraffic="false"`; LAN traffic is encrypted with the paired key.
+- **One-way control.** No PC or phone message can act on the watch outside the fixed, approved watch-action allowlist.
+- **Unlock rules.** The phone app never bypasses a secure PIN, pattern, password or biometric lock; unlock/dismiss only works on swipe-only keyguards or when already unlocked.
+- **Secrets stay local.** API keys are entered only on the PC Voice card and protected with Windows DPAPI. Never commit keys, pairing tokens or logs.
+
+Found a security problem? Report it privately — see [`SECURITY.md`](SECURITY.md).
+
+---
+
+## Documentation
 
 | Document | What is inside |
 | --- | --- |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | System design, protocols and modules |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | System design, transports, protocols and modules |
 | [`docs/HOW_TO_USE.md`](docs/HOW_TO_USE.md) | Day-to-day control guide |
 | [`docs/PAIRING_AND_SETUP.md`](docs/PAIRING_AND_SETUP.md) | Pairing, permissions and setup |
 | [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) | Common fixes |
@@ -309,31 +287,30 @@ Found a security problem? Please report it privately — see [`SECURITY.md`](SEC
 | [`docs/CHANGELOG.md`](docs/CHANGELOG.md) | Release history |
 | [`docs/HANDOFF.md`](docs/HANDOFF.md) | Latest state and changes |
 
----
-
-## 🩺 Quick troubleshooting
+### Quick troubleshooting
 
 | Problem | Try this |
 | --- | --- |
-| "Bluetooth MTU is too small" | Move the watch within 1 m of the PC, keep the watch screen awake, pair again (MTU ≥ 40 is required). |
-| Watch connected but PC cursor stops | Wait up to 20 s for heartbeat recovery, or use Tray → Quit, toggle Bluetooth, then reopen Orbit. |
-| Air Mouse feels slow | Install the release watch APK (`binaries/watch/Orbit-Watch.apk`), not a debug build. |
-| Phone not reachable after reboot | Turn on **Start with phone**, allow notifications, set battery usage to **Unrestricted**. |
-| Watch cannot find the TV | Check both are on the same Wi-Fi subnet, AP isolation is off, and TV Accessibility is enabled. |
-| Duplicate Orbit at Windows login | Run `OrbitSetup.exe` again; it removes duplicate startup shortcuts. |
+| "Bluetooth MTU is too small" | Move the watch within 1 m of the PC, keep the watch screen awake, pair again (MTU ≥ 40 required). |
+| Watch connected but PC cursor stops | Wait up to 20 s for heartbeat recovery, or Tray → Quit, toggle Bluetooth, then reopen Kova. |
+| Air Mouse feels slow | Install the release watch APK (`binaries/watch/Kova-1.0-watch.apk`), not a debug build. |
+| Phone can't see the PC in PC Screen | Check both are on the same Wi-Fi, Kova is open on the PC, Windows Firewall allows it on private networks, and try **Rescan Wi-Fi** or enter the PC IP. |
+| Phone not reachable after reboot | Turn on **Start with phone**, allow notifications, and set battery usage to **Unrestricted**. |
+| Watch can't find the TV | Check both are on the same Wi-Fi subnet, AP isolation is off, and TV Accessibility is enabled. |
+| Duplicate Kova at Windows login | Run `Kova-Setup-1.0.exe` again; it removes duplicate startup shortcuts. |
 
 More in [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md).
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 Ideas, bug reports and pull requests are welcome. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) first. The short version: keep the invariants, add or update unit tests, run the build gates, and mark hardware claims as unverified until tested on a real device.
 
-## 📄 License
+## License
 
-[MIT](LICENSE) © 2026 Orbit Contributors
+[MIT](LICENSE) © 2026 notdropkun
 
 <p align="center">
-  <sub>Built for people who want their watch to do more — without handing their data to a cloud.</sub>
+  <sub>Kova — your watch, in control.</sub>
 </p>

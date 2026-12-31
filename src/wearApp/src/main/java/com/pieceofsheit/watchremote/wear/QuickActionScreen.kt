@@ -43,11 +43,9 @@ fun QuickActionScreen(
         ) {
             OrbitRing()
             Text(
-                text = "ORBIT",
-                fontFamily = FontFamily.Monospace,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 2.sp,
+                text = "Kova",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
                 color = OrbitColor.Text,
             )
             Text(
@@ -59,7 +57,7 @@ fun QuickActionScreen(
             )
             if (showOpenOrbit) {
                 OrbitActionChip(
-                    label = "Open Orbit",
+                    label = "Open Kova",
                     selected = true,
                     accent = OrbitColor.Windows,
                     onClick = onOpenOrbit,

@@ -28,8 +28,12 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.MutableStateFlow
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -46,6 +50,7 @@ import com.pieceofsheit.watchremote.shared.EcosystemSnapshot
 import com.pieceofsheit.watchremote.shared.OrbitAccent
 import com.pieceofsheit.watchremote.shared.OrbitCue
 import com.pieceofsheit.watchremote.shared.OrbitSoundEngine
+import com.pieceofsheit.watchremote.shared.BeaconSurfaceMode
 import com.pieceofsheit.watchremote.shared.OrbitThemeStore
 import com.pieceofsheit.watchremote.shared.LinkSurface
 import com.pieceofsheit.watchremote.shared.PowerPolicy
@@ -63,6 +68,8 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 class MainActivity : ComponentActivity() {
+    private lateinit var superDeviceHub: AetherSuperDeviceView
+    private var watchActionsSection: View? = null
     private lateinit var watchDot: View
     private lateinit var watchTitle: TextView
     private lateinit var watchDetail: TextView
@@ -137,51 +144,97 @@ class MainActivity : ComponentActivity() {
             if (uris.isNotEmpty()) sendUris(uris)
         }
 
+    private val pcFilePicker =
+        registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+            if (uris.isNotEmpty()) sendUrisToPcWifi(uris)
+        }
+
+    private val runtimePermissionsLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            if (AutoStart.isEnabled(this)) {
+                RemoteForegroundService.start(this)
+            }
+            updateDashboardState()
+        }
+
+    private val dashboardState = MutableStateFlow(PhoneDashboardState())
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        UiColors.applyAccent(OrbitThemeStore.load(applicationContext))
+        val initialAccent = OrbitThemeStore.load(applicationContext)
+        val initialMode = OrbitThemeStore.loadMode(applicationContext)
+        UiColors.applyAccent(initialAccent)
+        PhoneThemeState.accent.value = initialAccent
+        PhoneThemeState.surfaceMode.value = initialMode
+        OrbitSoundEngine.isEnabled(applicationContext)
         WindowInsetsControllerCompat(window, window.decorView).apply {
-            isAppearanceLightStatusBars = false
-            isAppearanceLightNavigationBars = false
+            val isLight = initialMode == BeaconSurfaceMode.LIGHT
+            isAppearanceLightStatusBars = isLight
+            isAppearanceLightNavigationBars = isLight
         }
 
-        val root = buildUi()
-        setContentView(root)
-        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
-            val bars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+        val prefs = getSharedPreferences("kova_prefs", MODE_PRIVATE)
+        val showOnboarding = !prefs.getBoolean("onboarding_done", false)
+
+        setContent {
+            val uiState by dashboardState.collectAsStateWithLifecycle()
+            KovaPhoneApp(
+                state = uiState,
+                showOnboardingInitially = showOnboarding,
+                onDismissOnboarding = {
+                    prefs.edit().putBoolean("onboarding_done", true).apply()
+                },
+                onRequestRuntimePermissions = { requestCoreRuntimePermissions() },
+                onOpenNotificationAccess = { openNotificationAccess() },
+                onOpenAccessibility = { openAccessibilitySettings() },
+                onOpenDnd = { openDndSettings() },
+                onOpenBattery = { AutoStart.requestIgnoreBatteryOptimizations(this) },
+                onToggleAutoStart = { enabled ->
+                    AutoStart.setEnabled(this, enabled)
+                    if (enabled) RemoteForegroundService.start(this)
+                    else RemoteForegroundService.stop(this)
+                    updateDashboardState()
+                },
+                onToggleSound = { enabled ->
+                    OrbitSoundEngine.setEnabled(this, enabled)
+                    prefs.edit().putBoolean("sound_fx", enabled).apply()
+                    updateDashboardState()
+                },
+                onPickFileForWatch = { filePicker.launch(arrayOf("*/*")) },
+                onPickFileForPc = { pcFilePicker.launch(arrayOf("*/*")) },
+                onRingWatch = { sendWatchAction(WatchActionType.RING) },
+                onRunRoutine = { routine -> runRoutine(routine) },
+                onRefreshWatch = { refreshWatchStatusCompose() },
             )
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-            insets
         }
+
         TorchController.ensureCallback(this)
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                WatchBatteryStore.state.collect { refreshWatchBatteryUi() }
+                WatchBatteryStore.state.collect { updateDashboardState() }
             }
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                BeamSender.transfers.collect { refreshSendHistory() }
+                BeamSender.transfers.collect { updateDashboardState() }
             }
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                BeamReceiver.items.collect { refreshReceivedHistory() }
+                BeamReceiver.items.collect { updateDashboardState() }
             }
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                EcosystemStore.snapshot.collect {
-                    refreshDashboard()
-                    refreshWatchAudioList()
+                EcosystemStore.snapshot.collect { updateDashboardState() }
+            }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                WatchActionSender.lastResponse.collect { resp ->
+                    resp?.message?.takeIf { it.isNotBlank() }?.let { toast(it) }
                 }
-            }
-        }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                WatchActionSender.lastResponse.collect { applyWatchActionResponse(it) }
             }
         }
         EcosystemStore.ensureLoaded(applicationContext)
@@ -191,7 +244,7 @@ class MainActivity : ComponentActivity() {
         if (AutoStart.isEnabled(this)) {
             RemoteForegroundService.start(this)
         }
-        maybeAskAutoStart()
+        updateDashboardState()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -202,17 +255,104 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        refreshPermissionUi()
-        refreshRoutines()
-        refreshWatchStatus()
-        refreshPhoneBattery()
-        refreshSetupHealth()
-        refreshDashboard()
+        updateDashboardState()
+        refreshWatchStatusCompose()
         AppScope.scope.launch {
             WearSync.pushRoutines(applicationContext)
             WearSync.requestWatchBattery(applicationContext)
         }
         startStatusPolling()
+    }
+
+    private fun refreshWatchStatusCompose() {
+        lifecycleScope.launch {
+            val nodes = WearSync.watchNodes(this@MainActivity)
+            watchConnected = nodes.isNotEmpty()
+            updateDashboardState(watchName = nodes.firstOrNull()?.displayName)
+        }
+    }
+
+    private fun updateDashboardState(watchName: String? = dashboardState.value.watchName) {
+        val manager = getSystemService(BATTERY_SERVICE) as BatteryManager
+        val phonePct = manager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+            .takeIf { it > 0 } ?: 100
+        val watchBat = WatchBatteryStore.current(this)?.percent
+        val notificationsOk = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        val cameraOk = checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+        val prefs = getSharedPreferences("kova_prefs", MODE_PRIVATE)
+
+        dashboardState.value = PhoneDashboardState(
+            watchConnected = watchConnected == true,
+            watchName = watchName,
+            watchBattery = watchBat,
+            phoneBattery = phonePct,
+            autoStartEnabled = AutoStart.isEnabled(this),
+            soundEnabled = prefs.getBoolean("sound_fx", true),
+            routines = routineStore.load(),
+            permissions = PermissionSnapshot(
+                notificationsGranted = notificationsOk,
+                cameraGranted = cameraOk,
+                notificationAccess = NotificationAccess.isGranted(this),
+                accessibilityEnabled = AccessibilityAccess.isEnabled(this),
+                dndGranted = DndAccess.isGranted(this),
+                batteryUnrestricted = AutoStart.isIgnoringBatteryOptimizations(this),
+            ),
+            sentCount = BeamSender.transfers.value.size,
+            receivedCount = BeamReceiver.items.value.size,
+        )
+    }
+
+    private fun requestCoreRuntimePermissions() {
+        val perms = mutableListOf(Manifest.permission.CAMERA)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            perms += Manifest.permission.POST_NOTIFICATIONS
+        }
+        runtimePermissionsLauncher.launch(perms.toTypedArray())
+    }
+
+    private fun openNotificationAccess() {
+        runCatching {
+            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        }.onFailure { toast("Open Settings > Apps > Kova > Notifications") }
+    }
+
+    private fun openAccessibilitySettings() {
+        runCatching {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }.onFailure { toast("Open Settings > Accessibility > Kova") }
+    }
+
+    private fun openDndSettings() {
+        runCatching {
+            startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+        }.onFailure { toast("Open Settings > Do Not Disturb access") }
+    }
+
+    private fun sendUrisToPcWifi(uris: List<Uri>) {
+        if (WifiDesktopClient.state.value.link != DesktopLinkState.Connected) {
+            toast("Connect to your PC over Wi-Fi first")
+            return
+        }
+        lifecycleScope.launch(Dispatchers.IO) {
+            var count = 0
+            for (uri in uris) {
+                val name = queryDisplayName(uri) ?: "kova-file"
+                val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: continue
+                WifiDesktopClient.sendFile(name, bytes)
+                count++
+            }
+            withContext(Dispatchers.Main) {
+                toast(if (count > 0) "Sent $count file(s) to PC over Wi-Fi" else "Could not read selected file")
+            }
+        }
+    }
+
+    private fun queryDisplayName(uri: Uri): String? {
+        contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) return c.getString(0)
+        }
+        return uri.lastPathSegment
     }
 
     override fun onPause() {
@@ -233,7 +373,7 @@ class MainActivity : ComponentActivity() {
                     connected = watchConnected == true,
                 ) ?: break
                 delay(interval)
-                if (isActive) refreshWatchStatus(silent = true)
+                if (isActive) refreshWatchStatusCompose()
             }
         }
     }
@@ -323,21 +463,31 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun buildHome(content: LinearLayout) {
-        content.addView(header())
-        content.addView(searchEntry())
-        content.addView(connectionCard())
-        content.addView(setupHealthCard())
+        val views = mutableListOf<View>()
+        fun addHomeView(view: View): View {
+            content.addView(view)
+            views += view
+            return view
+        }
 
-        content.addView(sectionTitle("Orbit"))
+        addHomeView(header())
+        addHomeView(searchEntry())
+        addHomeView(superDeviceHeroCard())
+        addHomeView(studentQuickBeamCard())
+        addHomeView(connectionCard())
+        addHomeView(setupHealthCard())
+
+        addHomeView(sectionTitle("Connected devices"))
         dashboardContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        content.addView(dashboardContainer)
+        addHomeView(dashboardContainer)
         refreshDashboard()
 
-        content.addView(sectionTitle("Quick actions"))
-        content.addView(quickActionsGrid())
+        addHomeView(sectionTitle("Air Mouse & Slides"))
+        addHomeView(quickActionsGrid())
 
-        content.addView(sectionTitle("Watch actions"))
-        content.addView(watchActionsCard())
+        val watchHead = addHomeView(sectionTitle("Watch controls"))
+        watchActionsSection = watchHead
+        addHomeView(watchActionsCard())
 
         val routinesHead = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -352,16 +502,123 @@ class MainActivity : ComponentActivity() {
         }
         routinesHead.addView(routineCountText)
         routinesHead.addView(textButton("See all") { openRoutines() })
-        content.addView(routinesHead)
+        addHomeView(routinesHead)
 
         routinePreview = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        content.addView(routinePreview)
+        addHomeView(routinePreview)
         refreshRoutinePreview()
 
-        content.addView(mutedText(
+        addHomeView(mutedText(
             "Commands travel over the Wear OS data layer. Keep both apps installed " +
                 "and the watch paired with this phone. Edit or record routines on the watch.",
         ).apply { setPadding(dp(4), dp(18), dp(4), 0) })
+
+        views.forEachIndexed { idx, v -> v.applyStandardReveal(idx) }
+    }
+
+    private fun superDeviceHeroCard(): View {
+        val card = heroCard()
+        val topRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        topRow.addView(TextView(this).apply {
+            text = "Super-Device Hub"
+            bold(15.5f)
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        topRow.addView(statusPill("Kova", UiColors.ACCENT))
+        card.addView(topRow)
+        card.addView(mutedText("Drag Watch, PC, or TV to This Phone to link, or tap to control.").apply {
+            setPadding(0, dp(3), 0, dp(6))
+        })
+
+        superDeviceHub = AetherSuperDeviceView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                dp(268),
+            )
+            onDeviceSelected = { role -> handleSuperDeviceAction(role, linked = false) }
+            onDeviceLinked = { role -> handleSuperDeviceAction(role, linked = true) }
+        }
+        card.addView(superDeviceHub)
+        return card
+    }
+
+    private fun studentQuickBeamCard(): View {
+        val card = card()
+        card.addView(TextView(this).apply {
+            text = "Beam files to PC or Watch"
+            bold(15.5f)
+        })
+        card.addView(mutedText("Share notes, slides, photos, or APKs over the data layer.").apply {
+            setPadding(0, dp(4), 0, dp(12))
+        })
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        row.addView(
+            primaryButton("Pick file") { pickFiles(arrayOf("*/*")) },
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = dp(6)
+            },
+        )
+        row.addView(
+            secondaryButton("Open Send") { selectTab(1) },
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginStart = dp(6)
+            },
+        )
+        card.addView(row)
+        return card
+    }
+
+    private fun handleSuperDeviceAction(
+        role: AetherSuperDeviceView.DeviceRole,
+        linked: Boolean,
+    ) {
+        when (role) {
+            AetherSuperDeviceView.DeviceRole.PHONE -> showSearchPalette()
+            AetherSuperDeviceView.DeviceRole.WATCH -> {
+                if (linked) {
+                    refreshWatchStatus()
+                    sendWatchAction(WatchActionType.GET_STATUS)
+                    toast("Syncing with Watch…")
+                } else {
+                    val target = watchActionsSection
+                    if (target != null) {
+                        homeScroll.smoothScrollTo(0, target.top)
+                    } else {
+                        sendWatchAction(WatchActionType.GET_STATUS)
+                    }
+                }
+            }
+            AetherSuperDeviceView.DeviceRole.PC -> {
+                val pc = EcosystemStore.snapshot.value?.pc
+                val status = when {
+                    pc?.connected == true -> "Connected (${pc.detail ?: "LAN ready"})"
+                    pc?.paired == true -> "Paired · open Kova Desktop on your PC"
+                    else -> "Not linked yet · open Kova Desktop on the same Wi-Fi"
+                }
+                AlertDialog.Builder(this)
+                    .setTitle(pc?.name ?: "PC")
+                    .setMessage("$status\n\nUse Air Mouse & Slides or Beam files to PC or Watch.")
+                    .setPositiveButton("Beam a file") { _, _ -> selectTab(1) }
+                    .setNegativeButton("Close", null)
+                    .show()
+            }
+            AetherSuperDeviceView.DeviceRole.TV -> {
+                val tv = EcosystemStore.snapshot.value?.tv
+                val status = when {
+                    tv?.connected == true -> "Connected (${tv.detail ?: "LAN ready"})"
+                    tv?.paired == true -> "Paired · open Kova TV on Android TV"
+                    else -> "Not linked yet · open Kova TV on the same Wi-Fi"
+                }
+                AlertDialog.Builder(this)
+                    .setTitle(tv?.name ?: "Android TV")
+                    .setMessage("$status\n\nControl playback from Media & Focus or your watch.")
+                    .setPositiveButton("Play / Pause") { _, _ -> runStep(StepType.MEDIA_PLAY_PAUSE) }
+                    .setNegativeButton("Close", null)
+                    .show()
+            }
+        }
     }
 
     private fun buildRoutinesTab(content: LinearLayout) {
@@ -388,6 +645,11 @@ class MainActivity : ComponentActivity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(14), dp(12), dp(14), dp(12))
             background = roundedPanel(UiColors.SURFACE, 14)
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { bottomMargin = dp(12) }
+            attachSpatialPress()
             setOnClickListener {
                 OrbitSoundEngine.play(this@MainActivity, OrbitCue.INSPECT, 0.25f)
                 showSearchPalette()
@@ -434,7 +696,7 @@ class MainActivity : ComponentActivity() {
         setupHealthTitle.text = "$ready of ${checks.size} ready"
         setupHealthTitle.setTextColor(if (ready == checks.size) UiColors.GOOD else UiColors.TEXT)
         setupHealthDetail.text = if (missing.isEmpty()) {
-            "Orbit is fully set up on this phone."
+            "Kova is ready on this phone."
         } else {
             "Still needed: ${missing.joinToString(", ")}."
         }
@@ -466,9 +728,52 @@ class MainActivity : ComponentActivity() {
             batteryPercent = phoneBattery,
             charging = phoneCharging,
         )
+        if (::superDeviceHub.isInitialized) {
+            val watchSub = when {
+                watchInfo.connected -> watchInfo.batteryPercent?.let { "$it%" } ?: "Online"
+                watchInfo.paired -> "Offline"
+                else -> "Idle"
+            }
+            val pcInfo = snapshot?.pc
+            val pcSub = when {
+                pcInfo?.connected == true -> "Online"
+                pcInfo?.paired == true -> "Paired"
+                else -> "Idle"
+            }
+            val tvInfo = snapshot?.tv
+            val tvSub = when {
+                tvInfo?.connected == true -> "Online"
+                tvInfo?.paired == true -> "Paired"
+                else -> "Idle"
+            }
+            superDeviceHub.setDevices(
+                watch = AetherSuperDeviceView.SatelliteState(
+                    role = AetherSuperDeviceView.DeviceRole.WATCH,
+                    label = "Watch",
+                    subtitle = watchSub,
+                    connected = watchInfo.connected,
+                    paired = watchInfo.paired,
+                ),
+                pc = AetherSuperDeviceView.SatelliteState(
+                    role = AetherSuperDeviceView.DeviceRole.PC,
+                    label = "PC",
+                    subtitle = pcSub,
+                    connected = pcInfo?.connected == true,
+                    paired = pcInfo?.paired == true,
+                ),
+                tv = AetherSuperDeviceView.SatelliteState(
+                    role = AetherSuperDeviceView.DeviceRole.TV,
+                    label = "TV",
+                    subtitle = tvSub,
+                    connected = tvInfo?.connected == true,
+                    paired = tvInfo?.paired == true,
+                ),
+                phoneLabel = "This Phone",
+            )
+        }
         dashboardContainer.addView(deviceRow(
-            deviceCard("WATCH", watchInfo),
-            deviceCard("PHONE", phoneInfo),
+            deviceCard("Watch", watchInfo),
+            deviceCard("Phone", phoneInfo),
         ))
         dashboardContainer.addView(deviceRow(
             deviceCard("PC", snapshot?.pc),
@@ -477,18 +782,18 @@ class MainActivity : ComponentActivity() {
         val current = snapshot?.watchNowPlaying ?: snapshot?.pcNowPlaying
         if (current != null) {
             val card = card()
-            val header = rowHeader("NOW PLAYING", if (current?.playing == true) "Playing" else "Paused")
+            val header = rowHeader("NOW PLAYING", if (current.playing) "Playing" else "Paused")
             card.addView(header)
             card.addView(TextView(this).apply {
-                text = current?.title ?: ""
+                text = current.title
                 bold(15f)
                 setPadding(0, dp(4), 0, 0)
                 setSingleLine(true)
                 ellipsize = TextUtils.TruncateAt.END
             })
             val sub = listOfNotNull(
-                current?.artist,
-                current?.source?.replaceFirstChar { it.uppercase() },
+                current.artist,
+                current.source.replaceFirstChar { it.uppercase() },
             ).joinToString(" · ")
             if (sub.isNotBlank()) {
                 card.addView(mutedText(sub).apply {
@@ -587,7 +892,7 @@ class MainActivity : ComponentActivity() {
             text = "Watch delivery"
             bold(15f)
         })
-        destText.addView(mutedText("Files land in Orbit on your watch.").apply {
+        destText.addView(mutedText("Files land in Kova on your watch.").apply {
             textSize = 11.5f
             setPadding(0, dp(2), 0, 0)
         })
@@ -652,9 +957,9 @@ class MainActivity : ComponentActivity() {
 
         content.addView(mutedText(
             "Up to 100 MB per file. The phone streams the file over the Wear OS data " +
-                "layer and the watch saves it in Orbit's private storage. Keep both apps " +
+                "layer and the watch saves it in Kova's private storage. Keep both apps " +
                 "installed and the watch paired and nearby. You can also share a file to " +
-                "Orbit from any app.",
+                "Kova from any app.",
         ).apply { setPadding(dp(4), dp(14), dp(4), 0) })
     }
 
@@ -672,7 +977,7 @@ class MainActivity : ComponentActivity() {
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(360)),
         )
         val dialog = AlertDialog.Builder(this)
-            .setTitle("Orbit search")
+            .setTitle("Search Kova")
             .setView(root)
             .setNegativeButton("Close", null)
             .create()
@@ -1031,7 +1336,7 @@ class MainActivity : ComponentActivity() {
                 bold(14f)
             })
             empty.addView(mutedText(
-                "Use the buttons above, or share a photo, song or APK to Orbit from another app.",
+                "Use the buttons above, or share a photo, song or APK to Kova from another app.",
             ).apply {
                 textSize = 11.5f
                 setPadding(0, dp(3), 0, 0)
@@ -1140,7 +1445,7 @@ class MainActivity : ComponentActivity() {
                 background = roundedPanel(UiColors.SURFACE, 14)
             }
             empty.addView(mutedText(
-                "Files you send from Orbit on the watch appear here.",
+                "Files you send from Kova on the watch appear here.",
             ).apply { textSize = 11.5f })
             receivedHistory.addView(empty)
             return
@@ -1251,6 +1556,17 @@ class MainActivity : ComponentActivity() {
             "Media controls need notification access. Silent and DND steps need " +
                 "Do Not Disturb access. Brightness steps need modify-system-settings access.",
         ).apply { setPadding(dp(4), dp(8), dp(4), 0) })
+
+        content.addView(sectionTitle("About"))
+        val aboutCard = card()
+        aboutCard.addView(TextView(this).apply {
+            text = "Kova · by notdropkun"
+            bold(15.5f)
+        })
+        aboutCard.addView(mutedText("Final release · Deep Obsidian & Electric Indigo").apply {
+            setPadding(0, dp(4), 0, 0)
+        })
+        content.addView(aboutCard)
     }
 
     private var phoneNameValue: TextView? = null
@@ -1305,7 +1621,7 @@ class MainActivity : ComponentActivity() {
         }
         column.addView(TextView(this).apply {
             text = title
-            bold(28f)
+            bold(26f)
             letterSpacing = -0.02f
         })
         column.addView(mutedText(subtitle).apply { setPadding(0, dp(3), 0, 0) })
@@ -1357,6 +1673,7 @@ class MainActivity : ComponentActivity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(dp(6), dp(6), dp(6), dp(6))
+            attachSpatialPress()
             setOnClickListener {
                 OrbitSoundEngine.play(this@MainActivity, OrbitCue.TAP, 0.2f)
                 selectTab(index)
@@ -1454,12 +1771,12 @@ class MainActivity : ComponentActivity() {
             )
         }
         column.addView(TextView(this).apply {
-            text = "Orbit"
-            bold(30f)
+            text = "Kova"
+            bold(26f)
             letterSpacing = -0.02f
         })
-        column.addView(mutedText("Your watch, in command.").apply {
-            textSize = 12.5f
+        column.addView(mutedText("Phone, watch, PC, and TV").apply {
+            textSize = 12f
             setPadding(0, dp(2), 0, 0)
         })
         row.addView(column)
@@ -1482,11 +1799,8 @@ class MainActivity : ComponentActivity() {
         top.addView(watchDot)
         top.addView(
             TextView(this).apply {
-                text = "NOW CONTROLLING"
-                textSize = 9.5f
-                letterSpacing = 0.14f
-                setTextColor(ColorUtils.setAlphaComponent(UiColors.TEXT, 200))
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                text = "Media & Focus"
+                bold(15.5f)
             },
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
         )
@@ -1496,7 +1810,7 @@ class MainActivity : ComponentActivity() {
 
         watchTitle = TextView(this).apply {
             text = "Checking…"
-            bold(21f)
+            bold(20f)
             letterSpacing = -0.01f
             setPadding(0, dp(9), 0, 0)
         }
@@ -1578,6 +1892,7 @@ class MainActivity : ComponentActivity() {
         insetBottom = 0
         minHeight = dp(44)
         setPadding(dp(6), 0, dp(6), 0)
+        attachSpatialPress()
         setOnClickListener {
             OrbitSoundEngine.play(this@MainActivity, OrbitCue.TAP, 0.24f)
             onClick()
@@ -1793,7 +2108,7 @@ class MainActivity : ComponentActivity() {
                 AutoStart.setEnabled(this@MainActivity, checked)
                 if (checked) {
                     requestNotificationPermissionIfNeeded()
-                    toast("Watch Remote will start with your phone")
+                    toast("Kova will start with your phone")
                 }
                 refreshPermissionUi()
             }
@@ -1830,69 +2145,6 @@ class MainActivity : ComponentActivity() {
             }
         })
         card.addView(soundRow)
-
-        card.addView(divider())
-        val activeAccent = OrbitThemeStore.load(this)
-        val accentBlock = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(8), 0, dp(8))
-        }
-        accentBlock.addView(TextView(this).apply {
-            text = "Theme accent"
-            bold(15f)
-        })
-        accentBlock.addView(mutedText("Obsidian base shared across Watch, Phone, and TV."))
-        val pillsRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(0, dp(10), 0, dp(2))
-        }
-        OrbitAccent.entries.forEachIndexed { idx, choice ->
-            val selected = choice == activeAccent
-            val dot = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(choice.primaryArgb.toInt())
-                setSize(dp(8), dp(8))
-            }
-            val pill = MaterialButton(this).apply {
-                text = choice.label
-                isAllCaps = false
-                textSize = 12f
-                setIcon(dot)
-                iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
-                iconPadding = dp(5)
-                iconTint = android.content.res.ColorStateList.valueOf(
-                    if (selected) choice.inkOnPrimaryArgb.toInt() else choice.primaryArgb.toInt(),
-                )
-                setTextColor(if (selected) choice.inkOnPrimaryArgb.toInt() else UiColors.TEXT)
-                backgroundTintList = android.content.res.ColorStateList.valueOf(
-                    if (selected) choice.primaryArgb.toInt() else UiColors.SURFACE_VARIANT,
-                )
-                strokeWidth = dp(1)
-                strokeColor = android.content.res.ColorStateList.valueOf(
-                    if (selected) choice.primaryArgb.toInt() else UiColors.OUTLINE,
-                )
-                cornerRadius = dp(12)
-                insetTop = 0
-                insetBottom = 0
-                minHeight = dp(38)
-                setPadding(dp(8), 0, dp(8), 0)
-                setOnClickListener {
-                    if (choice == activeAccent) return@setOnClickListener
-                    OrbitThemeStore.save(this@MainActivity, choice)
-                    UiColors.applyAccent(choice)
-                    OrbitSoundEngine.play(this@MainActivity, OrbitCue.TOGGLE, 0.4f)
-                    recreate()
-                }
-            }
-            pillsRow.addView(
-                pill,
-                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
-                    if (idx > 0) marginStart = dp(6)
-                },
-            )
-        }
-        accentBlock.addView(pillsRow)
-        card.addView(accentBlock)
 
         card.addView(divider())
         val battery = addPermissionRow(
@@ -2107,7 +2359,7 @@ class MainActivity : ComponentActivity() {
         AlertDialog.Builder(this)
             .setTitle("Start with your phone?")
             .setMessage(
-                "Watch Remote can start automatically after a reboot and keep a small " +
+                "Kova can start automatically after a reboot and keep a small " +
                     "background service ready, so your watch can reach it without opening " +
                     "the app first. You can turn this off any time.",
             )
@@ -2123,7 +2375,7 @@ class MainActivity : ComponentActivity() {
         updatingSwitch = false
         requestNotificationPermissionIfNeeded()
         refreshPermissionUi()
-        toast("Watch Remote will start with your phone")
+        toast("Kova will start with your phone")
     }
 
     private fun requestNotificationPermissionIfNeeded() {
@@ -2144,7 +2396,7 @@ class MainActivity : ComponentActivity() {
         try {
             startActivity(intent)
         } catch (_: Exception) {
-            toast("Open Settings > Apps > Watch Remote > Modify system settings")
+            toast("Open Settings > Apps > Kova > Modify system settings")
         }
     }
 

@@ -32,7 +32,7 @@ class BeamProtocolTest {
     }
 
     @Test fun kindDetectionPrefersApkThenMimeThenExtension() {
-        assertEquals(BeamKind.APK, BeamRules.kindFor("application/octet-stream", "Orbit.apk"))
+        assertEquals(BeamKind.APK, BeamRules.kindFor("application/octet-stream", "Kova.apk"))
         assertEquals(BeamKind.APK, BeamRules.kindFor("application/vnd.android.package-archive", "download"))
         assertEquals(BeamKind.IMAGE, BeamRules.kindFor("image/jpeg", "IMG_0001"))
         assertEquals(BeamKind.IMAGE, BeamRules.kindFor(null, "holiday.PNG"))

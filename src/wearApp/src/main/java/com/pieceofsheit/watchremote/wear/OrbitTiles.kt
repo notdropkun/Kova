@@ -59,7 +59,7 @@ internal fun tileAccentButtonColors(context: Context): ButtonColors {
 internal fun tileActiveAccentColor(context: Context): LayoutColor =
     OrbitThemeStore.load(context).primaryArgb.toInt().argb
 
-/** Refreshes the Orbit tiles; safe if they are not currently added on the watch. */
+/** Refreshes the Kova tiles; safe if they are not currently added on the watch. */
 object OrbitTiles {
     fun requestUpdate(context: Context) {
         val updater = runCatching { TileService.getUpdater(context.applicationContext) }

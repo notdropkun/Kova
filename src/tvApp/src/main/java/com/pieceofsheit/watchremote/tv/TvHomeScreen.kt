@@ -207,7 +207,7 @@ fun TvHomeScreen(
                         accentPrimary = accentPrimary,
                     )
                     Text(
-                        text = "Orbit",
+                        text = "Kova",
                         color = TvStudio.Ink,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.SemiBold,

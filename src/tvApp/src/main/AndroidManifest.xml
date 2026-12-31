@@ -67,7 +67,7 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Keeps Orbit TV server reachable on the local Wi-Fi network for Watch control" />
+                android:value="Keeps Kova TV server reachable on the local Wi-Fi network for Watch control" />
         </service>
 
         <receiver

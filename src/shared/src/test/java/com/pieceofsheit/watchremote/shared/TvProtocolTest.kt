@@ -11,7 +11,7 @@ import org.junit.Test
 class TvProtocolTest {
     @Test fun lanSecurityAcceptsPrivateIpsAndRejectsPublicIps() {
         assertTrue(LanSecurity.isPrivateLanAddress(InetAddress.getByName("192.168.1.101")))
-        assertTrue(LanSecurity.isPrivateLanAddress(InetAddress.getByName("10.12.34.56")))
+        assertTrue(LanSecurity.isPrivateLanAddress(InetAddress.getByName("10.0.0.15")))
         assertTrue(LanSecurity.isPrivateLanAddress(InetAddress.getByName("172.16.25.8")))
         assertTrue(LanSecurity.isPrivateLanAddress(InetAddress.getByName("127.0.0.1")))
         assertFalse(LanSecurity.isPrivateLanAddress(InetAddress.getByName("8.8.8.8")))
@@ -133,7 +133,9 @@ class TvProtocolTest {
         assertEquals(OrbitAccent.PINK, OrbitAccent.BLUE.next())
         assertEquals(OrbitAccent.PURPLE, OrbitAccent.PINK.next())
         assertEquals(OrbitAccent.TEAL, OrbitAccent.PURPLE.next())
-        assertEquals(OrbitAccent.BLUE, OrbitAccent.TEAL.next())
+        assertEquals(OrbitAccent.AMBER, OrbitAccent.TEAL.next())
+        assertEquals(OrbitAccent.SILVER, OrbitAccent.AMBER.next())
+        assertEquals(OrbitAccent.BLUE, OrbitAccent.SILVER.next())
         assertTrue(TvNavKey.MUTE in TvNavKey.ALL)
         assertTrue(TvNavKey.PLAY_PAUSE in TvNavKey.ALL)
     }

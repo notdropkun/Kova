@@ -1,19 +1,19 @@
-# Contributing to Orbit
+# Contributing to Kova
 
-Thanks for helping. Orbit controls real devices, so changes must stay small, safe and tested.
+Thanks for helping. Kova controls real devices, so changes must stay small, safe and tested.
 
 ## Before you start
 
 - Read `AGENTS.md` and `docs/ARCHITECTURE.md`.
 - For larger changes, open an issue first and describe the change and which devices it touches.
-- Do not commit API keys, pairing tokens, logs, local config (`src/local.properties`) or personal paths.
+- Do not commit API keys, pairing tokens, logs, local config (`src/local.properties`), keystores or personal paths.
 
 ## Hard rules (do not break)
 
-- Keep `applicationId com.pieceofsheit.watchremote` for `wearApp` and `phoneApp` (`tvApp` uses `com.pieceofsheit.watchremote.tv`).
-- `phoneApp` must keep **0 `INTERNET` permissions**.
+- Keep `applicationId com.pieceofsheit.watchremote` for `wearApp`, `phoneApp` and `tvApp`.
+- Phone `INTERNET` is allowed **only** for local Wi-Fi PC Screen discovery/mirror/control and local file beam; keep LAN checks to private/loopback addresses and never add accounts, ads or telemetry.
 - Control stays one-way from the watch, with only the fixed watch-action allowlist (`WatchActionRules` / `LanWatchActions`).
-- TV traffic stays on private RFC 1918 addresses. No cleartext HTTP.
+- TV and LAN traffic stay on private RFC 1918 addresses. No cleartext HTTP; `usesCleartextTraffic="false"`.
 - Wear UI stays on Wear Compose Material 2. Keep release builds for devices.
 - Do not re-add dwell or wrist-twist clicks. Bezel left = left click, right = right click on Air Mouse.
 - Never log or store secrets. Never bypass a phone lock screen.
@@ -28,18 +28,18 @@ Thanks for helping. Orbit controls real devices, so changes must stay small, saf
 $env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
 
 # Android unit tests
-.\gradlew.bat :shared:testDebugUnitTest :phoneApp:testDebugUnitTest :wearApp:testDebugUnitTest --console=plain
+.\gradlew.bat :shared:testDebugUnitTest :phoneApp:testDebugUnitTest :wearApp:testDebugUnitTest --console=plain --no-daemon
 
 # Android release builds (if Android code changed)
-.\gradlew.bat :phoneApp:assembleRelease :wearApp:assembleRelease :tvApp:assembleRelease --console=plain
+.\gradlew.bat :phoneApp:assembleRelease :wearApp:assembleRelease :tvApp:assembleRelease --console=plain --no-daemon
 
 # Windows PC tests and build (if PC code changed)
-dotnet test .\pcApp\OrbitPC.Tests\OrbitPC.Tests.csproj --nologo
+& 'C:\Program Files\dotnet\dotnet.exe' test .\pcApp\OrbitPC.Tests\OrbitPC.Tests.csproj --nologo
 powershell -ExecutionPolicy Bypass -File .\pcApp\build-pc.ps1
 ```
 
 4. Update the matching docs: `docs/TEST_REPORT.md`, `docs/HANDOFF.md`, `docs/PROJECT_CONTEXT.md` and `docs/CHANGELOG.md` when behavior or test counts change. Keep links working.
-5. If you rebuild APKs or the PC app, copy them into `binaries/` and `installer/` only if the file is under GitHub's 100 MB limit. Do not add `.exe` files over 100 MB to the repo.
+5. If you rebuild APKs, copy them into `binaries/` under the Kova release names. Do not add `.exe` files or other large Windows binaries to the repo; attach them to GitHub Releases (they are git-ignored).
 
 A passing compile or unit test is **not** hardware verification. Mark BLE, sensor, microphone, TV overlay, tile and OEM behavior as unverified until it is tested on a real device, and say what you tested.
 

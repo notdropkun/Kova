@@ -98,7 +98,7 @@ object BeamRules {
         return ext in TEXT_EXTENSIONS
     }
 
-    /** Rejects paths inside Orbit's private directories so untrusted shares cannot exfiltrate app state. */
+    /** Rejects paths inside Kova's private directories so untrusted shares cannot exfiltrate app state. */
     fun isSafeExternalPath(canonicalPath: String?, restrictedDirs: Collection<String>): Boolean {
         val raw = canonicalPath?.replace('\\', '/')?.trim().orEmpty()
         if (raw.isEmpty()) return false

@@ -49,13 +49,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import com.pieceofsheit.watchremote.shared.BeaconGeneratedTokens
 import com.pieceofsheit.watchremote.shared.OrbitAccent
 import com.pieceofsheit.watchremote.shared.OrbitCue
 import com.pieceofsheit.watchremote.shared.OrbitMotion
-import com.pieceofsheit.watchremote.shared.OrbitPaletteTokens
 import com.pieceofsheit.watchremote.shared.OrbitSoundEngine
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -69,18 +70,23 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 object OrbitColor {
-    val Background = Color(OrbitPaletteTokens.BG_PRIMARY)
-    val Surface = Color(OrbitPaletteTokens.BG_ELEVATED)
-    val SurfaceVariant = Color(OrbitPaletteTokens.SURFACE)
-    val CardMuted = Color(OrbitPaletteTokens.SURFACE_MUTED)
-    val Border = Color(OrbitPaletteTokens.HAIRLINE)
-    val Text = Color(OrbitPaletteTokens.TEXT_PRIMARY)
-    val Muted = Color(OrbitPaletteTokens.TEXT_SECONDARY)
-    val Good = Color(OrbitPaletteTokens.SUCCESS)
-    val Warn = Color(OrbitPaletteTokens.WARNING)
-    val Error = Color(OrbitPaletteTokens.DANGER)
+    val Background = Color(BeaconGeneratedTokens.Dark.BG_PRIMARY)
+    val Surface = Color(BeaconGeneratedTokens.Dark.BG_ELEVATED)
+    val SurfaceVariant = Color(BeaconGeneratedTokens.Dark.SURFACE)
+    val CardMuted = Color(BeaconGeneratedTokens.Dark.SURFACE_MUTED)
+    val Border = Color(BeaconGeneratedTokens.Dark.HAIRLINE)
+    val SpecularRim = Color(BeaconGeneratedTokens.Dark.SPECULAR_RIM)
+    val Text = Color(BeaconGeneratedTokens.Dark.PRIMARY)
+    val Muted = Color(BeaconGeneratedTokens.Dark.TEXT_SECONDARY)
+    val TextMuted = Color(BeaconGeneratedTokens.Dark.TEXT_MUTED)
+    val Good = Color(BeaconGeneratedTokens.SUCCESS)
+    val Warn = Color(BeaconGeneratedTokens.WARNING)
+    val Error = Color(BeaconGeneratedTokens.DANGER)
 
-    var Accent by mutableStateOf(Color(OrbitAccent.BLUE.primaryArgb))
+    val Glow = Color(BeaconGeneratedTokens.Dark.ACCENT_GLOW)
+    val AccentSoft = Color(BeaconGeneratedTokens.Dark.ACCENT_SOFT)
+
+    var Accent by mutableStateOf(Color(BeaconGeneratedTokens.Dark.ACCENT))
         private set
     val Windows: Color get() = Accent
     val Android: Color get() = Accent
@@ -219,8 +225,8 @@ fun OrbitCard(
     val borderBrush = if (spatial) {
         Brush.verticalGradient(
             listOf(
-                Color.White.copy(alpha = 0.16f),
-                accent?.copy(alpha = 0.42f) ?: OrbitColor.Border,
+                OrbitColor.SpecularRim,
+                accent?.copy(alpha = 0.48f) ?: OrbitColor.Border,
             ),
         )
     } else {
@@ -358,7 +364,9 @@ fun OrbitHeaderBar(
     onBack: () -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -375,11 +383,14 @@ fun OrbitHeaderBar(
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
             fontFamily = FontFamily.Monospace,
+            textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         if (link != null) {
             StatusBadge(link = link)
+        } else {
+            Spacer(Modifier.width(34.dp))
         }
     }
 }

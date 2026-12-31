@@ -10,7 +10,7 @@ import org.json.JSONObject
 
 /**
  * Watch-side RAM cleanup for the approved CLEAN_RAM action.
- * Kills background processes of user-installed apps, clears Orbit temp cache
+ * Kills background processes of user-installed apps, clears Kova temp cache
  * and reports available RAM before and after.
  */
 object WatchMemoryCleaner {

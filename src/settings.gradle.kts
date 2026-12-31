@@ -14,5 +14,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Orbit"
+rootProject.name = "Kova"
+
+// Include all modules
 include(":shared", ":phoneApp", ":wearApp", ":tvApp")

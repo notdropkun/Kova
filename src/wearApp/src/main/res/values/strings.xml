@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Orbit</string>
-    <string name="tile_orbit">Orbit Shortcuts</string>
-    <string name="tile_quick">Orbit Quick Action</string>
+    <string name="app_name">Kova</string>
+    <string name="tile_orbit">Kova Shortcuts</string>
+    <string name="tile_quick">Kova Quick Action</string>
 </resources>

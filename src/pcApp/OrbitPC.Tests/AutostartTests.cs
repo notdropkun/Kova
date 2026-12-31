@@ -9,7 +9,7 @@ public class AutostartTests
     public void BuildCommandQuotesThePathAndPassesTray()
     {
         Assert.Equal(
-            "\"C:\\Program Files\\Orbit\\Orbit.exe\" --tray",
-            Autostart.BuildCommand("C:\\Program Files\\Orbit\\Orbit.exe"));
+            "\"C:\\Program Files\\Kova\\Kova.exe\" --tray",
+            Autostart.BuildCommand("C:\\Program Files\\Kova\\Kova.exe"));
     }
 }

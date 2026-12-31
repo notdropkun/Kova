@@ -1,5 +1,5 @@
 # Connects to an Android TV / Google TV over wireless ADB, builds (unless -SkipBuild)
-# and installs the latest Orbit TV APK, then launches Orbit on the TV.
+# and installs the latest Kova TV APK, then launches Kova on the TV.
 #
 # Quick install of the already-built TV APK:
 #   powershell -ExecutionPolicy Bypass -File .\connect-tv.ps1 -SkipBuild
@@ -27,7 +27,7 @@ param(
     # Install the APK already built at tvApp\build\outputs\apk\release\tvApp-release.apk.
     [switch]$SkipBuild,
 
-    # Do not launch Orbit TV automatically after installing.
+    # Do not launch Kova TV automatically after installing.
     [switch]$NoLaunch
 )
 
@@ -152,7 +152,7 @@ if ($SkipBuild) {
     }
     $env:JAVA_HOME = $javaHome
 
-    Write-Host 'Building the latest Orbit TV APK...' -ForegroundColor Cyan
+    Write-Host 'Building the latest Kova TV APK...' -ForegroundColor Cyan
     Push-Location $root
     try {
         & .\gradlew.bat :tvApp:assembleRelease --console=plain
@@ -189,7 +189,7 @@ if ($Tv) {
     $connectDetected = @(Get-MdnsEndpoints 'connect' | Where-Object { $_ -notin $knownOthers })
 
     Write-Host ''
-    Write-Host '=== Orbit Android TV Setup ===' -ForegroundColor Cyan
+    Write-Host '=== Kova Android TV Setup ===' -ForegroundColor Cyan
     Write-Host 'Make sure your TV and this PC are on the same Wi-Fi network.'
     Write-Host 'Option A (Classic Android TV): Settings -> Device Preferences -> Developer options -> Network/ADB debugging (uses port 5555).'
     Write-Host 'Option B (Android 11+ / Google TV): Wireless debugging -> use Pair device only if not paired with this PC yet.'
@@ -245,7 +245,7 @@ if ($state -ne 'device') {
     exit 1
 }
 
-Write-Host "TV connected ($tvEndpoint). Installing Orbit TV..." -ForegroundColor Cyan
+Write-Host "TV connected ($tvEndpoint). Installing Kova TV..." -ForegroundColor Cyan
 $installOut = Invoke-Adb -AdbArguments @('-s', $tvEndpoint, 'install', '-r', $tvApk) 2>&1
 $installOut | Out-Host
 if ($LASTEXITCODE -ne 0) {
@@ -260,10 +260,10 @@ if ($LASTEXITCODE -ne 0) {
     }
 }
 
-Write-Host 'Orbit TV APK installed successfully!' -ForegroundColor Green
+Write-Host 'Kova TV APK installed successfully!' -ForegroundColor Green
 
 if (-not $NoLaunch) {
-    Write-Host 'Launching Orbit on the TV...' -ForegroundColor Cyan
+    Write-Host 'Launching Kova on the TV...' -ForegroundColor Cyan
     Invoke-Adb -AdbArguments @('-s', $tvEndpoint, 'shell', 'am', 'start', '-n', 'com.pieceofsheit.watchremote/com.pieceofsheit.watchremote.tv.TvActivity') | Out-Host
-    Write-Host 'Reminder: on first launch, enable Orbit under TV Accessibility Settings so cursor, clicks, and bezel scroll work across apps.' -ForegroundColor Yellow
+    Write-Host 'Reminder: on first launch, enable Kova under TV Accessibility Settings so cursor, clicks, and bezel scroll work across apps.' -ForegroundColor Yellow
 }

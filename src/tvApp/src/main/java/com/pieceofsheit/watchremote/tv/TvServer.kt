@@ -56,7 +56,7 @@ data class TvServerState(
 )
 
 /**
- * Local-network-only Orbit TV server (TCP control/pairing + UDP low-latency
+ * Local-network-only Kova TV server (TCP control/pairing + UDP low-latency
  * pointer/bezel stream + NSD/UDP discovery beacon). Never listens on or accepts
  * non-private LAN addresses.
  */
@@ -549,7 +549,7 @@ object TvServer {
         nsdListener?.let { old -> runCatching { mgr.unregisterService(old) } }
         val tvStore = store ?: return
         val info = NsdServiceInfo().apply {
-            serviceName = "Orbit-${tvStore.tvId()}"
+            serviceName = "Kova-${tvStore.tvId()}"
             serviceType = TvNetworkConfig.NSD_SERVICE_TYPE
             port = _state.value.tcpPort
             setAttribute("id", tvStore.tvId())

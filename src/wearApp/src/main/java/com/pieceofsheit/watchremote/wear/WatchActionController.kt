@@ -45,10 +45,12 @@ object WatchActionController {
     private const val MAX_PENDING = 20
     private const val MAX_NOTES = 30
     private const val RING_DURATION_MS = 15_000L
+    private const val APPROVAL_RESEND_COOLDOWN_MS = 5_000L
     const val PC_LAN_NODE = "lan-pc"
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val limiter = WatchActionRateLimiter()
+    private val lastApprovalPingMs = mutableMapOf<String, Long>()
     private val lock = Any()
 
     @Volatile
@@ -89,16 +91,27 @@ object WatchActionController {
         if (validation != null) {
             return WatchActionResponse(request.id, request.action, ok = false, message = validation)
         }
-        if (!limiter.allow(request.controllerId)) {
-            return WatchActionResponse(
-                request.id,
-                request.action,
-                ok = false,
-                message = "Too many actions; try again shortly",
-            )
-        }
         val granted = WatchRepository.grants.value.any { it.controllerId == request.controllerId }
         if (!granted) {
+            val now = System.currentTimeMillis()
+            val allowedPing = synchronized(lock) {
+                val prev = lastApprovalPingMs[request.controllerId] ?: 0L
+                if (now - prev >= APPROVAL_RESEND_COOLDOWN_MS) {
+                    lastApprovalPingMs[request.controllerId] = now
+                    true
+                } else {
+                    false
+                }
+            }
+            if (!allowedPing) {
+                return WatchActionResponse(
+                    request.id,
+                    request.action,
+                    ok = false,
+                    message = "Wait 5s before resending approval request",
+                    pendingApproval = true,
+                )
+            }
             addPending(context, request, sourceNodeId)
             return WatchActionResponse(
                 request.id,
@@ -106,6 +119,14 @@ object WatchActionController {
                 ok = false,
                 message = "Waiting for watch approval",
                 pendingApproval = true,
+            )
+        }
+        if (!limiter.allow(request.controllerId)) {
+            return WatchActionResponse(
+                request.id,
+                request.action,
+                ok = false,
+                message = "Too many actions; try again shortly",
             )
         }
         return execute(context.applicationContext, request)
@@ -242,7 +263,7 @@ object WatchActionController {
                     saveNote(app, text)
                     runCatching {
                         val clipboard = app.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                        clipboard?.setPrimaryClip(ClipData.newPlainText("Orbit", text))
+                        clipboard?.setPrimaryClip(ClipData.newPlainText("Kova", text))
                     }
                     WatchActionResponse(request.id, request.action, true, "Saved on watch", data = text)
                 }

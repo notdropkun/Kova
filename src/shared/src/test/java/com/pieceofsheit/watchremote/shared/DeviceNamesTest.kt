@@ -9,7 +9,7 @@ class DeviceNamesTest {
     @Test
     fun normalizesWhitespaceAndControlChars() {
         assertEquals("Desk PC", DeviceNames.normalize("  Desk\t\n  PC  "))
-        assertEquals("Orbit Watch", DeviceNames.normalize("Orbit\u0000 Watch"))
+        assertEquals("Kova Watch", DeviceNames.normalize("Kova\u0000 Watch"))
         assertNull(DeviceNames.normalize("   \t\n "))
         assertNull(DeviceNames.normalize(null))
     }

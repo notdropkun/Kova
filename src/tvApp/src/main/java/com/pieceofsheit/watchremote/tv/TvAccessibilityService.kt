@@ -525,7 +525,7 @@ class TvAccessibilityService : AccessibilityService() {
             return TvTextStatus.INSERTED
         }
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-        clipboard?.setPrimaryClip(ClipData.newPlainText("Orbit", text))
+        clipboard?.setPrimaryClip(ClipData.newPlainText("Kova", text))
         return if (target.performAction(AccessibilityNodeInfo.ACTION_PASTE)) {
             TvTextStatus.INSERTED
         } else {
@@ -535,7 +535,7 @@ class TvAccessibilityService : AccessibilityService() {
 
     private fun copyFallback(text: String, status: Int): Int {
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-        clipboard?.setPrimaryClip(ClipData.newPlainText("Orbit", text))
+        clipboard?.setPrimaryClip(ClipData.newPlainText("Kova", text))
         return status
     }
 

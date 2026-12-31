@@ -1,9 +1,9 @@
 ---
 name: orbit-air-mouse
-description: Work on Orbit's watch air mouse (absolute orientation pointer, calibration wizard, 1 euro filter, measured deadband, bezel clicks, two-finger drag, latency/drift tuning). Use when changing AbsolutePointer, AirMouse, PointerCalibrationWizard, AirMouseScreen, calibration feel, or click/drag recognition.
+description: Work on Kova's watch air mouse (absolute orientation pointer, calibration wizard, 1 euro filter, measured deadband, bezel clicks, two-finger drag, latency/drift tuning). Use when changing AbsolutePointer, AirMouse, PointerCalibrationWizard, AirMouseScreen, calibration feel, or click/drag recognition.
 ---
 
-# Orbit air mouse
+# Kova air mouse
 
 > **Current (2026-12-22):** TV Air Mouse uses absolute orientation pointing
 > (`AbsolutePointer`); PC Air Mouse uses the relative wrist path. Both use the
@@ -69,7 +69,7 @@ description: Work on Orbit's watch air mouse (absolute orientation pointer, cali
   third-party apps on the Galaxy Watch6 Classic.
 - Wear OS 7 `Modifier.oneHandedGesture` / `GestureEvent` exposes only
   `GESTURE_DOUBLE_PINCH` and `GESTURE_WRIST_TURN`, is Pixel Watch-first, and is
-  in Wear Compose M3. Orbit stays on Material 2.
+  in Wear Compose M3. Kova stays on Material 2.
 - Samsung Universal Gestures is an accessibility feature without a public API.
 - IMU pinch detectors are research-grade (Xu et al. 2022: 95.7% cross-user,
   0.6 false positives/hour with a trained model and 500+ participants). A

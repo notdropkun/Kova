@@ -18,7 +18,7 @@ import com.pieceofsheit.watchremote.shared.WatchActionResponse
 import com.pieceofsheit.watchremote.shared.WatchMutePolicy
 
 /**
- * Full watch mute: DND NONE + silent ringer. Records only what Orbit changed and
+ * Full watch mute: DND NONE + silent ringer. Records only what Kova changed and
  * restores it only while the system still matches the applied state.
  */
 object WatchMuteController {
@@ -89,7 +89,7 @@ object WatchMuteController {
                         id,
                         action,
                         ok = false,
-                        message = "Allow Do Not Disturb access for Orbit in Settings",
+                        message = "Allow Do Not Disturb access for Kova in Settings",
                         data = "dnd_access_required",
                     )
                 } else if (!applySnapshot(app, decision.target)) {
@@ -97,7 +97,7 @@ object WatchMuteController {
                         id,
                         action,
                         ok = false,
-                        message = "Allow Do Not Disturb access for Orbit in Settings",
+                        message = "Allow Do Not Disturb access for Kova in Settings",
                         data = "dnd_access_required",
                     )
                 } else {
@@ -111,7 +111,7 @@ object WatchMuteController {
                         id,
                         action,
                         ok = false,
-                        message = "Allow Do Not Disturb access for Orbit in Settings",
+                        message = "Allow Do Not Disturb access for Kova in Settings",
                         data = "dnd_access_required",
                     )
                 } else {

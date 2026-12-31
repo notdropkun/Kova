@@ -121,7 +121,7 @@ fun OrbitSettingsScreen(
         ScalingLazyColumn(
             modifier = Modifier.fillMaxSize(),
             state = rememberScalingLazyListState(),
-            contentPadding = PaddingValues(start = 10.dp, end = 10.dp, top = 34.dp, bottom = 32.dp),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 36.dp, bottom = 36.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -139,6 +139,35 @@ fun OrbitSettingsScreen(
                     LinkStatusRow(label = "PC", link = pc.link, name = pc.pcName ?: "Not paired")
                     LinkStatusRow(label = "Phone", link = phone.link, name = phone.name ?: "Not paired")
                     LinkStatusRow(label = "TV", link = tv.link, name = tv.tvName ?: "Not paired")
+                }
+            }
+
+            item { SectionLabel("Device") }
+            item {
+                OrbitCard(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = if (nameSaved) "Watch name saved" else "Watch name",
+                        fontSize = 11.sp,
+                        color = if (nameSaved) OrbitColor.Good else OrbitColor.Muted,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = watchName,
+                        fontSize = 13.sp,
+                        color = OrbitColor.Text,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    OrbitActionChip(
+                        label = "Rename watch",
+                        glyph = OrbitGlyph.Keyboard,
+                        onClick = {
+                            nameSaved = false
+                            renameOpen = true
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             }
 
@@ -236,245 +265,50 @@ fun OrbitSettingsScreen(
                 }
             }
 
-            item { SectionLabel("Files & media") }
+            item { SectionLabel("Theme (syncs to Phone & PC)") }
             item {
-                OrbitCard(modifier = Modifier.fillMaxWidth(), accent = orbitAccentColor()) {
-                    Text(
-                        text = if (fileCount == 0) {
-                            "Nothing received yet"
-                        } else {
-                            "$fileCount file${if (fileCount == 1) "" else "s"} from phone"
-                        },
-                        fontSize = 12.sp,
-                        color = OrbitColor.Text,
-                    )
-                    Text(
-                        text = "Photos, music, APKs and files sent from Orbit on your phone",
-                        fontSize = 10.sp,
-                        color = OrbitColor.Muted,
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    OrbitActionChip(
-                        label = if (fileCount > 0) "Open files" else "Files",
-                        glyph = OrbitGlyph.Download,
-                        accent = orbitAccentColor(),
-                        onClick = onOpenFiles,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    OrbitActionChip(
-                        label = if (audioCount > 0) "Music ($audioCount)" else "Music player",
-                        glyph = OrbitGlyph.PlayPause,
-                        accent = orbitAccentColor(),
-                        onClick = onOpenMusic,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
-
-            item { SectionLabel("Sensitivity") }
-            item {
-                Row(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    OrbitActionChip(
-                        label = "Slow",
-                        selected = level == Sensitivity.SLOW,
-                        accent = OrbitColor.Windows,
-                        onClick = { choose(Sensitivity.SLOW) },
-                        modifier = Modifier.weight(1f),
-                    )
-                    OrbitActionChip(
-                        label = "Norm",
-                        selected = level == Sensitivity.NORMAL,
-                        accent = OrbitColor.Windows,
-                        onClick = { choose(Sensitivity.NORMAL) },
-                        modifier = Modifier.weight(1f),
-                    )
-                    OrbitActionChip(
-                        label = "Fast",
-                        selected = level == Sensitivity.FAST,
-                        accent = OrbitColor.Windows,
-                        onClick = { choose(Sensitivity.FAST) },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-
-            item { SectionLabel("Android TV (Wi-Fi)") }
-            item {
-                OrbitCard(modifier = Modifier.fillMaxWidth(), accent = OrbitColor.Tv) {
-                    Text(
-                        text = if (tvPaired) "Paired · ${tvName ?: "Android TV"}" else "Not paired",
-                        fontSize = 12.sp,
-                        color = OrbitColor.Text,
-                    )
-                    Text(
-                        text = if (tvPaired) {
-                            "TV slice active on Home screen"
-                        } else {
-                            "Pair to unlock the TV slice on Home"
-                        },
-                        fontSize = 11.sp,
-                        color = OrbitColor.Muted,
-                    )
-                }
-            }
-            item {
-                if (tvPaired) {
-                    OrbitActionChip(
-                        label = "Open TV / Forget",
-                        accent = OrbitColor.Tv,
-                        onClick = onPairTv,
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
-                    )
-                } else {
-                    OrbitActionChip(
-                        label = "Pair Android TV",
-                        selected = true,
-                        accent = OrbitColor.Tv,
-                        onClick = onPairTv,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
-
-            item { SectionLabel("Quick tile") }
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    QuickTileDevice.entries.forEach { device ->
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
                         OrbitActionChip(
-                            label = device.label,
-                            selected = quickDevice == device,
-                            glyph = OrbitGlyph.Record,
-                            accent = orbitAccentColor(),
-                            onClick = {
-                                if (quickDevice != device) {
-                                    quickDevice = device
-                                    val first = QuickTileCommands.forDevice(device).first()
-                                    quickCommandId = first.id
-                                    quickStore.setCommand(device, first)
-                                    OrbitTiles.requestQuickUpdate(context)
-                                }
-                            },
+                            label = "Indigo",
+                            selected = accent == OrbitAccent.BLUE,
+                            accent = Color(OrbitAccent.BLUE.primaryArgb),
+                            onClick = { onAccentChange(OrbitAccent.BLUE) },
+                            modifier = Modifier.weight(1f),
+                        )
+                        OrbitActionChip(
+                            label = "Cobalt",
+                            selected = accent == OrbitAccent.AMBER,
+                            accent = Color(OrbitAccent.AMBER.primaryArgb),
+                            onClick = { onAccentChange(OrbitAccent.AMBER) },
                             modifier = Modifier.weight(1f),
                         )
                     }
-                }
-            }
-            items(QuickTileCommands.forDevice(quickDevice)) { command ->
-                OrbitActionChip(
-                    label = command.label,
-                    selected = quickCommandId == command.id,
-                    accent = orbitAccentColor(),
-                    onClick = {
-                        quickCommandId = command.id
-                        quickStore.setCommand(quickDevice, command)
-                        OrbitTiles.requestQuickUpdate(context)
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-
-            item { SectionLabel("Display & audio") }
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    OrbitActionChip(
-                        label = if (style == OrbitUiStyle.SPATIAL) "Spatial Glass" else "Classic",
-                        selected = false,
-                        glyph = OrbitGlyph.Record,
-                        accent = if (style == OrbitUiStyle.SPATIAL) orbitAccentColor() else OrbitColor.Muted,
-                        onClick = {
-                            onStyleChange(
-                                if (style == OrbitUiStyle.SPATIAL) OrbitUiStyle.CLASSIC else OrbitUiStyle.SPATIAL,
-                            )
-                        },
-                        modifier = Modifier.weight(1f),
-                    )
-                    OrbitActionChip(
-                        label = if (soundEnabled) "Sound On" else "Muted",
-                        selected = false,
-                        glyph = OrbitGlyph.Record,
-                        accent = if (soundEnabled) OrbitColor.Good else OrbitColor.Muted,
-                        onClick = {
-                            val next = !soundEnabled
-                            soundEnabled = next
-                            OrbitSoundEngine.setEnabled(context, next)
-                        },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-
-            item { SectionLabel("Theme accent") }
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    OrbitAccent.entries.take(2).forEach { choice ->
-                        OrbitActionChip(
-                            label = choice.label,
-                            selected = accent == choice,
-                            glyph = OrbitGlyph.Record,
-                            accent = Color(choice.primaryArgb),
-                            onClick = { onAccentChange(choice) },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
-            }
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    OrbitAccent.entries.drop(2).forEach { choice ->
-                        OrbitActionChip(
-                            label = choice.label,
-                            selected = accent == choice,
-                            glyph = OrbitGlyph.Record,
-                            accent = Color(choice.primaryArgb),
-                            onClick = { onAccentChange(choice) },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
-            }
-
-            item { SectionLabel("Device") }
-            item {
-                OrbitCard(modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        text = if (nameSaved) "Watch name saved" else "Watch name",
-                        fontSize = 11.sp,
-                        color = if (nameSaved) OrbitColor.Good else OrbitColor.Muted,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = watchName,
-                        fontSize = 13.sp,
-                        color = OrbitColor.Text,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    OrbitActionChip(
-                        label = "Rename watch",
-                        glyph = OrbitGlyph.Keyboard,
-                        onClick = {
-                            nameSaved = false
-                            renameOpen = true
-                        },
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
-                    )
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        OrbitActionChip(
+                            label = "Emerald",
+                            selected = accent == OrbitAccent.TEAL,
+                            accent = Color(OrbitAccent.TEAL.primaryArgb),
+                            onClick = { onAccentChange(OrbitAccent.TEAL) },
+                            modifier = Modifier.weight(1f),
+                        )
+                        OrbitActionChip(
+                            label = "Rose",
+                            selected = accent == OrbitAccent.PINK,
+                            accent = Color(OrbitAccent.PINK.primaryArgb),
+                            onClick = { onAccentChange(OrbitAccent.PINK) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
             }
             item {
@@ -515,17 +349,18 @@ fun OrbitSettingsScreen(
             }
 
             item {
-                OrbitCard(modifier = Modifier.fillMaxWidth()) {
+                OrbitCard(modifier = Modifier.fillMaxWidth(), accent = orbitAccentColor()) {
                     Text(
-                        text = "Orbit Watch",
-                        fontSize = 11.sp,
-                        color = OrbitColor.Muted,
+                        text = "Kova",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = OrbitColor.Text,
                     )
                     Text(
-                        text = "v$version",
+                        text = "by notdropkun · v$version",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 13.sp,
-                        color = OrbitColor.Text,
+                        fontSize = 10.sp,
+                        color = OrbitColor.Muted,
                     )
                 }
             }

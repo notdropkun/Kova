@@ -7,43 +7,46 @@ if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
 }
 dotnet publish $project -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o $out
 if ($LASTEXITCODE -ne 0) { throw 'Publish failed.' }
-$exe = Join-Path $out 'Orbit.exe'
-if (-not (Test-Path $exe)) { throw "Orbit.exe was not produced at $exe" }
-Remove-Item (Join-Path $out 'Orbit.pdb') -ErrorAction SilentlyContinue
+$exe = Join-Path $out 'Kova.exe'
+if (-not (Test-Path $exe)) { throw "Kova.exe was not produced at $exe" }
+Remove-Item (Join-Path $out 'Kova.pdb') -ErrorAction SilentlyContinue
 
-$assetsDir = Join-Path $PSScriptRoot 'OrbitInstaller\Assets'
+$assetsDir = Join-Path $PSScriptRoot 'KovaInstaller\Assets'
 New-Item -ItemType Directory -Force -Path $assetsDir | Out-Null
-$gzPath = Join-Path $assetsDir 'Orbit.exe.gz'
+$gzPath = Join-Path $assetsDir 'Kova.exe.gz'
 $inFs = [System.IO.File]::OpenRead($exe)
 $outFs = [System.IO.File]::Create($gzPath)
 $gzip = New-Object System.IO.Compression.GZipStream($outFs, [System.IO.Compression.CompressionLevel]::Optimal)
 $inFs.CopyTo($gzip)
 $gzip.Dispose(); $outFs.Dispose(); $inFs.Dispose()
 
-$installerProj = Join-Path $PSScriptRoot 'OrbitInstaller\OrbitInstaller.csproj'
+$installerProj = Join-Path $PSScriptRoot 'KovaInstaller\KovaInstaller.csproj'
 $installerOut = Join-Path $PSScriptRoot 'dist-installer'
 if (Test-Path $installerProj) {
     dotnet publish $installerProj -c Release -r win-x64 --self-contained -o $installerOut
     if ($LASTEXITCODE -ne 0) { throw 'Installer publish failed.' }
-    Remove-Item (Join-Path $installerOut 'OrbitSetup.pdb') -ErrorAction SilentlyContinue
+    Get-ChildItem $installerOut -Filter '*.pdb' -ErrorAction SilentlyContinue | Remove-Item -Force
 }
 
-$orbitRoot = Split-Path $root -Parent
-$releasesDir = Join-Path $orbitRoot 'releases'
+$repoRoot = Split-Path $root -Parent
+$releasesDir = Join-Path $repoRoot 'releases'
 if (Test-Path $releasesDir) {
-    Copy-Item $exe (Join-Path $releasesDir 'Orbit.exe') -Force
+    Copy-Item $exe (Join-Path $releasesDir 'Kova.exe') -Force
 }
-$binWin = Join-Path $orbitRoot 'binaries\windows\Orbit.exe'
+$binWin = Join-Path $repoRoot 'binaries\windows\Kova.exe'
 if (Test-Path (Split-Path $binWin -Parent)) {
     Copy-Item $exe $binWin -Force
 }
-$setupSrc = Join-Path $installerOut 'OrbitSetup.exe'
-$setupDst = Join-Path $orbitRoot 'installer\OrbitSetup.exe'
+$setupSrc = Join-Path $installerOut 'Kova-Setup-1.0.exe'
+$setupDst = Join-Path $repoRoot 'installer\Kova-Setup-1.0.exe'
 if ((Test-Path $setupSrc) -and (Test-Path (Split-Path $setupDst -Parent))) {
     Copy-Item $setupSrc $setupDst -Force
 }
+if ((Test-Path $setupSrc) -and (Test-Path (Split-Path $binWin -Parent))) {
+    Copy-Item $setupSrc (Join-Path $repoRoot 'binaries\windows\Kova-Setup-1.0.exe') -Force
+}
 
-$installedExe = Join-Path $env:LOCALAPPDATA 'Programs\Orbit\Orbit.exe'
+$installedExe = Join-Path $env:LOCALAPPDATA 'Programs\Kova\Kova.exe'
 $installedDir = Split-Path $installedExe -Parent
 if (Test-Path $installedDir) {
     Copy-Item $exe $installedExe -Force

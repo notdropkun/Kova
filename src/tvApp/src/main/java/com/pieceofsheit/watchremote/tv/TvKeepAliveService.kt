@@ -14,7 +14,7 @@ import androidx.core.app.NotificationCompat
 
 /**
  * Keeps the local Wi-Fi remote server active in the background when the TV boots
- * or when Orbit is closed from recents.
+ * or when Kova is closed from recents.
  */
 class TvKeepAliveService : Service() {
     override fun onCreate() {
@@ -45,11 +45,11 @@ class TvKeepAliveService : Service() {
         if (mgr.getNotificationChannel(CHANNEL_ID) != null) return
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Orbit TV Connection",
+            "Kova TV Connection",
             NotificationManager.IMPORTANCE_MIN,
         ).apply {
             setShowBadge(false)
-            description = "Keeps Orbit ready for your Galaxy Watch over Wi-Fi"
+            description = "Keeps Kova ready for your Galaxy Watch over Wi-Fi"
         }
         mgr.createNotificationChannel(channel)
     }
@@ -66,7 +66,7 @@ class TvKeepAliveService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.tv_icon)
-            .setContentTitle("Orbit TV active")
+            .setContentTitle("Kova TV active")
             .setContentText("Ready for Watch remote over Wi-Fi")
             .setContentIntent(pi)
             .setOngoing(true)

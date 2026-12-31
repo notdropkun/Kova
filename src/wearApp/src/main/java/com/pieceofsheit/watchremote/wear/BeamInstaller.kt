@@ -124,8 +124,8 @@ object BeamInstaller {
             return Result.failure(IOException("Not a valid APK"))
         }
         if (!canInstall(appContext)) {
-            BeamRepository.recordInstall(appContext, item.id, InstallPhase.NEEDS_PERMISSION, "Allow app installs for Orbit")
-            return Result.failure(IllegalStateException("Allow app installs for Orbit"))
+            BeamRepository.recordInstall(appContext, item.id, InstallPhase.NEEDS_PERMISSION, "Allow app installs for Kova")
+            return Result.failure(IllegalStateException("Allow app installs for Kova"))
         }
         install(appContext, item)
         return Result.success(Unit)
@@ -142,7 +142,7 @@ object BeamInstaller {
                 appContext,
                 item.id,
                 InstallPhase.NEEDS_PERMISSION,
-                "Allow app installs for Orbit",
+                "Allow app installs for Kova",
             )
             return
         }
@@ -190,7 +190,7 @@ object BeamInstaller {
                 appContext,
                 item.id,
                 InstallPhase.NEEDS_PERMISSION,
-                "Allow app installs for Orbit",
+                "Allow app installs for Kova",
             )
         } catch (e: Exception) {
             BeamRepository.recordInstall(

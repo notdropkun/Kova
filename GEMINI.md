@@ -1,4 +1,4 @@
-# GEMINI.md — Orbit
+# GEMINI.md — Kova
 
 Read `AGENTS.md` at the repository root. It is the canonical, provider-neutral
 rulebook for this project: build/test gates, invariants, security rules, current

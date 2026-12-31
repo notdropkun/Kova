@@ -45,9 +45,25 @@ internal sealed class GattLink : IDisposable
                 return null;
             }
 
+            var serviceGuid = new Guid(PcUuid.Service);
             var services = await device.GetGattServicesForUuidAsync(
-                new Guid(PcUuid.Service),
+                serviceGuid,
                 BluetoothCacheMode.Uncached);
+            if (services.Status != GattCommunicationStatus.Success || services.Services.Count == 0)
+            {
+                // Windows BLE stacks often return Unreachable on the first uncached probe
+                // while the watch is waking its GATT server; retry once after a short settle.
+                await Task.Delay(350);
+                services = await device.GetGattServicesForUuidAsync(
+                    serviceGuid,
+                    BluetoothCacheMode.Cached);
+                if (services.Status != GattCommunicationStatus.Success || services.Services.Count == 0)
+                {
+                    services = await device.GetGattServicesForUuidAsync(
+                        serviceGuid,
+                        BluetoothCacheMode.Uncached);
+                }
+            }
             if (services.Status != GattCommunicationStatus.Success || services.Services.Count == 0)
             {
                 Log.Write($"BLE service discovery failed: {services.Status}.");
@@ -55,9 +71,17 @@ internal sealed class GattLink : IDisposable
             }
             service = services.Services[0];
 
+            var charGuid = new Guid(PcUuid.Control);
             var characteristics = await service.GetCharacteristicsForUuidAsync(
-                new Guid(PcUuid.Control),
+                charGuid,
                 BluetoothCacheMode.Uncached);
+            if (characteristics.Status != GattCommunicationStatus.Success ||
+                characteristics.Characteristics.Count == 0)
+            {
+                characteristics = await service.GetCharacteristicsForUuidAsync(
+                    charGuid,
+                    BluetoothCacheMode.Cached);
+            }
             if (characteristics.Status != GattCommunicationStatus.Success ||
                 characteristics.Characteristics.Count == 0)
             {
@@ -95,19 +119,33 @@ internal sealed class GattLink : IDisposable
 
     public async Task<bool> SubscribeAsync()
     {
-        try
+        for (var attempt = 0; attempt < 2; attempt++)
         {
-            var status = await Characteristic.WriteClientCharacteristicConfigurationDescriptorAsync(
-                GattClientCharacteristicConfigurationDescriptorValue.Notify);
-            if (status != GattCommunicationStatus.Success)
+            try
+            {
+                var status = await Characteristic.WriteClientCharacteristicConfigurationDescriptorAsync(
+                    GattClientCharacteristicConfigurationDescriptorValue.Notify);
+                if (status == GattCommunicationStatus.Success) return true;
+                if (attempt == 0)
+                {
+                    await Task.Delay(250);
+                    continue;
+                }
                 Log.Write($"BLE notification subscription failed: {status}.");
-            return status == GattCommunicationStatus.Success;
+                return false;
+            }
+            catch (Exception ex)
+            {
+                if (attempt == 0)
+                {
+                    await Task.Delay(250);
+                    continue;
+                }
+                Log.Write($"BLE notification subscription failed: {ex.Message}");
+                return false;
+            }
         }
-        catch (Exception ex)
-        {
-            Log.Write($"BLE notification subscription failed: {ex.Message}");
-            return false;
-        }
+        return false;
     }
 
     public async Task<bool> WriteAsync(byte[] data)

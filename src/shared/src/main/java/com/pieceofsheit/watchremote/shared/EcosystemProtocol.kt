@@ -146,7 +146,7 @@ data class DeviceInfo(
 }
 
 /**
- * Small snapshot the watch shares with the phone and PC so every Orbit screen
+ * Small snapshot the watch shares with the phone and PC so every Kova screen
  * can show the rest of the ecosystem without polling each device directly.
  */
 data class EcosystemSnapshot(

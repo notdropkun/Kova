@@ -1,6 +1,6 @@
 package com.pieceofsheit.watchremote.shared
 
-/** Which Orbit screen is currently visible; drives status polling decisions. */
+/** Which Kova screen is currently visible; drives status polling decisions. */
 enum class LinkSurface { Hub, Android, Other }
 
 /** Shared connectivity/battery timing policy for watch links and the command queue. */

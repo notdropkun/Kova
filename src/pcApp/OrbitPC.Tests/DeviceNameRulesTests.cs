@@ -12,7 +12,7 @@ public class DeviceNameRulesTests
     public void NormalizesWhitespaceAndControlChars()
     {
         Assert.Equal("Desk PC", DeviceNameRules.Normalize("  Desk\t\n  PC  "));
-        Assert.Equal("Orbit Watch", DeviceNameRules.Normalize("Orbit\0 Watch"));
+        Assert.Equal("Kova Watch", DeviceNameRules.Normalize("Kova\0 Watch"));
         Assert.Null(DeviceNameRules.Normalize("   \t\n "));
         Assert.Null(DeviceNameRules.Normalize(null));
     }

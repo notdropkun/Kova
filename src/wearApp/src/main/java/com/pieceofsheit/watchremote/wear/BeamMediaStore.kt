@@ -12,7 +12,7 @@ import java.io.IOException
 import java.io.InputStream
 
 /**
- * Publishes watch-received audio to shared MediaStore (Music/Orbit) on API 29+.
+ * Publishes watch-received audio to shared MediaStore (Music/Kova) on API 29+.
  * The app owns only the rows it inserts; no storage permission is requested.
  * Any failure returns null so the caller keeps the app-private file.
  */

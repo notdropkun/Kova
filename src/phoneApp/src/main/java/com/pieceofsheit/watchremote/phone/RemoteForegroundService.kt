@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import com.pieceofsheit.watchremote.shared.BeaconGeneratedTokens
 
 /**
  * Keeps the process warm and tells the user that remote control is active.
@@ -51,7 +52,7 @@ class RemoteForegroundService : Service() {
             "Background connection",
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
-            description = "Keeps Watch Remote ready for commands from the watch."
+            description = "Keeps ${BeaconGeneratedTokens.APP_NAME} ready for commands from the watch."
             setShowBadge(false)
         }
         manager.createNotificationChannel(channel)
@@ -66,7 +67,7 @@ class RemoteForegroundService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Watch Remote is ready")
+            .setContentTitle("${BeaconGeneratedTokens.APP_NAME} is ready")
             .setContentText("Waiting for commands from your watch")
             .setContentIntent(open)
             .setOngoing(true)

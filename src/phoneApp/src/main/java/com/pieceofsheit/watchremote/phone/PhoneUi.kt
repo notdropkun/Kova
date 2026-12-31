@@ -5,6 +5,7 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.text.InputType
 import android.view.Gravity
 import android.view.MotionEvent
@@ -37,54 +38,69 @@ object UiColors {
     val WARN = OrbitPaletteTokens.WARNING.toInt()
     val ERROR = OrbitPaletteTokens.DANGER.toInt()
     val OUTLINE = OrbitPaletteTokens.HAIRLINE.toInt()
+    val SPECULAR_RIM = OrbitPaletteTokens.SPECULAR_RIM.toInt()
 
-    var ACCENT: Int = OrbitAccent.BLUE.primaryArgb.toInt()
-        private set
-    var ACCENT_DARK: Int = OrbitAccent.BLUE.softSurfaceArgb.toInt()
-        private set
-    var ACCENT_INK: Int = OrbitAccent.BLUE.inkOnPrimaryArgb.toInt()
-        private set
+    val ACCENT: Int = OrbitPaletteTokens.ACCENT_PRIMARY.toInt()
+    val ACCENT_GLOW: Int = OrbitPaletteTokens.ACCENT_GLOW.toInt()
+    val ACCENT_DARK: Int = OrbitPaletteTokens.ACCENT_SOFT.toInt()
+    val ACCENT_INK: Int = OrbitPaletteTokens.ACCENT_INK.toInt()
 
+    @Suppress("UNUSED_PARAMETER")
     fun applyAccent(accent: OrbitAccent) {
-        ACCENT = accent.primaryArgb.toInt()
-        ACCENT_DARK = accent.softSurfaceArgb.toInt()
-        ACCENT_INK = accent.inkOnPrimaryArgb.toInt()
+        // Locked to single Electric Indigo brand identity (#6366F1).
     }
 }
 
 fun Context.dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
 fun Context.sectionTitle(text: String): TextView = TextView(this).apply {
-    this.text = text.uppercase()
-    textSize = 10.5f
-    letterSpacing = 0.12f
-    setTextColor(UiColors.MUTED)
+    this.text = text
+    textSize = 15.5f
+    setTextColor(UiColors.TEXT)
     setTypeface(typeface, Typeface.BOLD)
-    setPadding(dp(4), dp(24), 0, dp(10))
+    setPadding(dp(2), dp(20), 0, dp(10))
 }
 
 fun Context.bodyText(text: String): TextView = TextView(this).apply {
     this.text = text
-    textSize = 15.5f
+    textSize = 14f
     setTextColor(UiColors.TEXT)
     setLineSpacing(dp(2).toFloat(), 1f)
 }
 
 fun Context.mutedText(text: String): TextView = TextView(this).apply {
     this.text = text
-    textSize = 13f
+    textSize = 12f
     setTextColor(UiColors.MUTED)
     setLineSpacing(dp(2).toFloat(), 1f)
+}
+
+private fun Context.glassCardDrawable(
+    fillColor: Int = UiColors.SURFACE,
+    radiusDp: Int = 18,
+    strokeColor: Int = UiColors.OUTLINE,
+): LayerDrawable {
+    val radius = dp(radiusDp).toFloat()
+    val rim = GradientDrawable().apply {
+        shape = GradientDrawable.RECTANGLE
+        cornerRadius = radius
+        setColor(UiColors.SPECULAR_RIM)
+    }
+    val body = GradientDrawable().apply {
+        shape = GradientDrawable.RECTANGLE
+        cornerRadius = radius
+        setColor(fillColor)
+        setStroke(dp(1), strokeColor)
+    }
+    return LayerDrawable(arrayOf(rim, body)).apply {
+        setLayerInset(1, 0, dp(1), 0, 0)
+    }
 }
 
 fun Context.card(): LinearLayout = LinearLayout(this).apply {
     orientation = LinearLayout.VERTICAL
     setPadding(dp(16), dp(16), dp(16), dp(16))
-    background = GradientDrawable().apply {
-        setColor(UiColors.SURFACE)
-        cornerRadius = dp(18).toFloat()
-        setStroke(dp(1), UiColors.OUTLINE)
-    }
+    background = glassCardDrawable(UiColors.SURFACE, 18, UiColors.OUTLINE)
     elevation = 0f
     layoutParams = LinearLayout.LayoutParams(
         ViewGroup.LayoutParams.MATCH_PARENT,
@@ -95,20 +111,40 @@ fun Context.card(): LinearLayout = LinearLayout(this).apply {
 fun Context.heroCard(): LinearLayout = LinearLayout(this).apply {
     orientation = LinearLayout.VERTICAL
     setPadding(dp(18), dp(18), dp(18), dp(16))
-    background = GradientDrawable().apply {
+    val rim = GradientDrawable().apply {
+        cornerRadius = dp(22).toFloat()
+        setColor(UiColors.SPECULAR_RIM)
+    }
+    val body = GradientDrawable().apply {
         orientation = GradientDrawable.Orientation.TL_BR
         colors = intArrayOf(UiColors.ACCENT_DARK, UiColors.SURFACE)
         cornerRadius = dp(22).toFloat()
-        setStroke(dp(1), ColorUtils.setAlphaComponent(UiColors.ACCENT, 88))
+        setStroke(dp(1), ColorUtils.setAlphaComponent(UiColors.ACCENT, 96))
+    }
+    background = LayerDrawable(arrayOf(rim, body)).apply {
+        setLayerInset(1, 0, dp(1), 0, 0)
     }
     elevation = 0f
     layoutParams = LinearLayout.LayoutParams(
         ViewGroup.LayoutParams.MATCH_PARENT,
         ViewGroup.LayoutParams.WRAP_CONTENT,
-    ).apply { bottomMargin = dp(10) }
+    ).apply { bottomMargin = dp(12) }
 }
 
-private fun View.attachSpatialPress() {
+fun View.applyStandardReveal(index: Int) {
+    if (OrbitMotion.isReduced(context)) return
+    alpha = 0f
+    translationY = context.dp(14).toFloat()
+    animate()
+        .alpha(1f)
+        .translationY(0f)
+        .setDuration(280L)
+        .setStartDelay((index * 38L).coerceAtMost(240L))
+        .setInterpolator(DecelerateInterpolator(1.5f))
+        .start()
+}
+
+fun View.attachSpatialPress() {
     setOnTouchListener { v, event ->
         if (OrbitMotion.isReduced(v.context)) return@setOnTouchListener false
         when (event.actionMasked) {

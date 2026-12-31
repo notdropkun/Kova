@@ -1,9 +1,9 @@
 ---
 name: orbit-wear-experience
-description: UI and interaction guide for the Orbit Wear OS app (split hub, screens, air mouse, tile, theme). Use when editing orbit wearApp Compose UI, navigation, dial geometry, motion, or tile presentation; preserves the existing Material 2 design language.
+description: UI and interaction guide for the Kova Wear OS app (split hub, screens, air mouse, tile, theme). Use when editing orbit wearApp Compose UI, navigation, dial geometry, motion, or tile presentation; preserves the existing Material 2 design language.
 ---
 
-# Orbit wear experience
+# Kova wear experience
 
 The watch is the only controller. UI must stay legible on a round screen, work
 one-handed, and feel like one product on both halves.
@@ -19,7 +19,7 @@ one-handed, and feel like one product on both halves.
 | File | Responsibility |
 | --- | --- |
 | `OrbitApp.kt` | Screen state machine, back handling, lifecycle |
-| `HubScreen.kt` / `HubHitTest.kt` | Split circle, diagonal slash, gear, hit testing |
+| `HubScreen.kt` / `HubHitTest.kt` | Adaptive hub wedges, centre settings circle, hit testing |
 | `AndroidScreen.kt` | Phone commands, routines, brightness/volume, recording |
 | `OrbitSettingsScreen.kt` | Pairing, sensitivity, controller access, forget |
 | `ActionsScreen.kt` | Pending controller approvals, approved controllers, local watch actions (ring, timer, clean RAM, mute) |

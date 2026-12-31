@@ -19,7 +19,11 @@ src/captures/
 *.pdb
 src/pcApp/dist/
 src/pcApp/dist-installer/
-src/pcApp/OrbitInstaller/Assets/Orbit.exe.gz
+src/pcApp/KovaInstaller/Assets/Kova.exe.gz
+
+# Large Windows release binaries (ship via GitHub Releases, not git)
+binaries/windows/
+installer/*.exe
 
 # Editor / AI scratch
 .vs/

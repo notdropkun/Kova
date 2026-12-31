@@ -33,7 +33,7 @@
 ## Checklist
 
 - [ ] No secrets, keys, tokens, logs or `local.properties` added
-- [ ] App ID stays `com.pieceofsheit.watchremote` (phone app still has 0 `INTERNET`)
+- [ ] App ID stays `com.pieceofsheit.watchremote`; phone `INTERNET` stays limited to local Wi-Fi PC Screen/beam (no accounts, ads or telemetry)
 - [ ] One-way control and watch-action allowlist unchanged
 - [ ] Tests added or updated for changed logic
 - [ ] Docs updated where behavior changed

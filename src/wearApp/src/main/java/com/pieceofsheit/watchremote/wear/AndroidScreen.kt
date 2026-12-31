@@ -113,7 +113,7 @@ fun AndroidScreen(
         ScalingLazyColumn(
             modifier = Modifier.fillMaxSize(),
             state = rememberScalingLazyListState(),
-            contentPadding = PaddingValues(start = 10.dp, end = 10.dp, top = 34.dp, bottom = 32.dp),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 36.dp, bottom = 36.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -178,7 +178,7 @@ fun AndroidScreen(
                             color = OrbitColor.Text,
                         )
                         Text(
-                            text = "Keep the phone nearby and the Orbit phone app installed.",
+                            text = "Keep the phone nearby and the Kova phone app installed.",
                             color = OrbitColor.Muted,
                             fontSize = 11.sp,
                         )
@@ -589,7 +589,7 @@ private fun PhoneAppPickerScreen(
         ScalingLazyColumn(
             modifier = Modifier.fillMaxSize(),
             state = rememberScalingLazyListState(),
-            contentPadding = PaddingValues(start = 10.dp, end = 10.dp, top = 34.dp, bottom = 32.dp),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 36.dp, bottom = 36.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -702,7 +702,7 @@ private fun WatchRoutineEditorScreen(
         ScalingLazyColumn(
             modifier = Modifier.fillMaxSize(),
             state = rememberScalingLazyListState(),
-            contentPadding = PaddingValues(start = 10.dp, end = 10.dp, top = 34.dp, bottom = 32.dp),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 36.dp, bottom = 36.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

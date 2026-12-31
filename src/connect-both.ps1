@@ -342,7 +342,7 @@ Write-Host 'Connected devices:' -ForegroundColor Cyan
 Invoke-Adb -AdbArguments @('devices', '-l') | Out-Host
 
 if ($installed -eq 2) {
-    Write-Host 'Done. Both apps are up to date. Open Orbit on the watch.' -ForegroundColor Green
+    Write-Host 'Done. Both apps are up to date. Open Kova on the watch.' -ForegroundColor Green
 } else {
     Write-Host "Finished with $installed of 2 installs. Fix the messages above and run again." -ForegroundColor Yellow
 }

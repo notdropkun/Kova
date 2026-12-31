@@ -57,7 +57,7 @@ fun ActionsScreen(onBack: () -> Unit) {
         ScalingLazyColumn(
             modifier = Modifier.fillMaxSize(),
             state = rememberScalingLazyListState(),
-            contentPadding = PaddingValues(start = 10.dp, end = 10.dp, top = 34.dp, bottom = 32.dp),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 36.dp, bottom = 36.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -314,7 +314,7 @@ fun ActionsScreen(onBack: () -> Unit) {
             }
             item {
                 OrbitActionChip(
-                    label = if (soundEnabled) "Orbit cues: on" else "Orbit cues: muted",
+                    label = if (soundEnabled) "Kova cues: on" else "Kova cues: muted",
                     selected = !soundEnabled,
                     accent = if (soundEnabled) OrbitColor.Good else OrbitColor.Muted,
                     onClick = {

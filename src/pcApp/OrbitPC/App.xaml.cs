@@ -20,7 +20,7 @@ public partial class App : System.Windows.Application
         _mutex = new Mutex(true, "OrbitPC.SingleInstance", out _ownsMutex);
         if (!_ownsMutex)
         {
-            System.Windows.MessageBox.Show("Orbit is already running.", "Orbit");
+            System.Windows.MessageBox.Show("Kova is already running.", "Kova");
             Shutdown();
             return;
         }
@@ -29,11 +29,11 @@ public partial class App : System.Windows.Application
 
         var root = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Orbit");
+            "Kova");
         var configPath = Path.Combine(root, "config.json");
         var isFirstRun = !File.Exists(configPath);
 
-        Log.Init(Path.Combine(root, "orbit.log"));
+        Log.Init(Path.Combine(root, "kova.log"));
         var store = new ConfigStore(configPath);
         var config = store.Load();
         if (isFirstRun || Autostart.IsEnabled()) Autostart.SetEnabled(true);
@@ -53,7 +53,7 @@ public partial class App : System.Windows.Application
             window.Show();
         }
 
-        Log.Write($"Orbit started. Paired={config.Paired}, FirstRun={isFirstRun}, Tray={trayOnly}.");
+        Log.Write($"Kova started. Paired={config.Paired}, FirstRun={isFirstRun}, Tray={trayOnly}.");
     }
 
     protected override void OnExit(ExitEventArgs e)

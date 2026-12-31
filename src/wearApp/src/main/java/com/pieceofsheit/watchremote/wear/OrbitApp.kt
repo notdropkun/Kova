@@ -99,7 +99,7 @@ fun OrbitApp(
         }
     }
 
-    // Keep TV discovery alive while Orbit is in front so a TV that starts pairing
+    // Keep TV discovery alive while Kova is in front so a TV that starts pairing
     // shows up on the hub and can be paired from the TV-found card.
     LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {

@@ -6,12 +6,33 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.wear.compose.material.Text
+import com.pieceofsheit.watchremote.shared.OrbitCue
+import com.pieceofsheit.watchremote.shared.OrbitSoundEngine
 import com.pieceofsheit.watchremote.shared.OrbitThemeStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,23 +61,153 @@ class MainActivity : ComponentActivity() {
         setContent {
             var uiStyle by remember { mutableStateOf(styleStore.style) }
             var accent by remember { mutableStateOf(OrbitThemeStore.load(applicationContext)) }
+            val pendingControllers by WatchRepository.pendingActions.collectAsState()
             OrbitTheme(style = uiStyle, accent = accent) {
-                OrbitApp(
-                    requestedScreen = requestedScreen,
-                    onRequestConsumed = { requestedScreen.value = null },
-                    style = uiStyle,
-                    onStyleChange = { next ->
-                        uiStyle = next
-                        styleStore.style = next
-                    },
-                    accent = accent,
-                    onAccentChange = { next ->
-                        accent = next
-                        OrbitThemeStore.save(applicationContext, next)
-                        WifiTvClient.sendAccent(next)
-                        OrbitTiles.requestUpdate(applicationContext)
-                    },
-                )
+                Box(modifier = Modifier.fillMaxSize()) {
+                    OrbitApp(
+                        requestedScreen = requestedScreen,
+                        onRequestConsumed = { requestedScreen.value = null },
+                        style = uiStyle,
+                        onStyleChange = { next ->
+                            uiStyle = next
+                            styleStore.style = next
+                        },
+                        accent = accent,
+                        onAccentChange = { next ->
+                            accent = next
+                            OrbitThemeStore.save(applicationContext, next)
+                            WifiTvClient.sendAccent(next)
+                            BleServer.send(PcPacket.command("theme:${next.name}"))
+                            WifiPcClient.sendCommand("theme:${next.name}")
+                            lifecycleScope.launch(Dispatchers.IO) {
+                                WatchRemoteClient.sendRelayToPhone(applicationContext, "/remote/theme", next.name)
+                            }
+                            OrbitTiles.requestUpdate(applicationContext)
+                        },
+                    )
+
+                    val tvState by WifiTvClient.state.collectAsState()
+                    var dismissedTvId by remember { mutableStateOf<String?>(null) }
+                    val discoveredTv = if (!tvState.paired && tvState.pairing is PairingUi.None) {
+                        tvState.availableTvs.firstOrNull { it.pairingActive && it.id != dismissedTvId }
+                    } else null
+
+                    val req = pendingControllers.firstOrNull()
+                    if (req != null) {
+                        Dialog(onDismissRequest = {}) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(OrbitColor.Background.copy(alpha = 0.94f))
+                                    .padding(horizontal = 18.dp, vertical = 28.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                OrbitCard(modifier = Modifier.fillMaxWidth(), accent = orbitAccentColor()) {
+                                    Text(
+                                        text = "Controller Request",
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = orbitAccentColor(),
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(
+                                        text = "${req.controllerName ?: req.controllerId} asks for access",
+                                        fontSize = 12.sp,
+                                        color = OrbitColor.Text,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                    Spacer(Modifier.height(10.dp))
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
+                                        OrbitActionChip(
+                                            label = "Decline",
+                                            accent = OrbitColor.Error,
+                                            onClick = {
+                                                OrbitSoundEngine.play(applicationContext, OrbitCue.TAP, 0.3f)
+                                                WatchActionController.deny(applicationContext, req.id)
+                                            },
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        OrbitActionChip(
+                                            label = "Accept",
+                                            selected = true,
+                                            accent = OrbitColor.Good,
+                                            onClick = {
+                                                OrbitSoundEngine.play(applicationContext, OrbitCue.CONNECTED, 0.4f)
+                                                WatchActionController.approve(
+                                                    applicationContext,
+                                                    req.controllerId,
+                                                    req.controllerName,
+                                                )
+                                            },
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    } else if (discoveredTv != null) {
+                        Dialog(onDismissRequest = { dismissedTvId = discoveredTv.id }) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(OrbitColor.Background.copy(alpha = 0.94f))
+                                    .padding(horizontal = 18.dp, vertical = 28.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                OrbitCard(modifier = Modifier.fillMaxWidth(), accent = orbitAccentColor()) {
+                                    Text(
+                                        text = "TV Discovered",
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = orbitAccentColor(),
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(
+                                        text = "${discoveredTv.name} is ready to pair",
+                                        fontSize = 12.sp,
+                                        color = OrbitColor.Text,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                    Spacer(Modifier.height(10.dp))
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
+                                        OrbitActionChip(
+                                            label = "Dismiss",
+                                            onClick = {
+                                                OrbitSoundEngine.play(applicationContext, OrbitCue.TAP, 0.3f)
+                                                dismissedTvId = discoveredTv.id
+                                            },
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        OrbitActionChip(
+                                            label = "Pair",
+                                            selected = true,
+                                            accent = orbitAccentColor(),
+                                            onClick = {
+                                                OrbitSoundEngine.play(applicationContext, OrbitCue.CONNECTED, 0.4f)
+                                                dismissedTvId = discoveredTv.id
+                                                WifiTvClient.startPairing(applicationContext, discoveredTv)
+                                                requestedScreen.value = OrbitScreen.Tv
+                                            },
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
         handleRoute(intent)

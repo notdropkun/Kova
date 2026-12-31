@@ -57,7 +57,7 @@ Write-Host 'Installing the phone app...'
 & $adb -s $connectEndpoint install -r $apk
 if ($LASTEXITCODE -eq 0) {
     Write-Host ''
-    Write-Host 'Done. Open "Orbit" on the phone and grant the permissions it asks for.' -ForegroundColor Green
+    Write-Host 'Done. Open "Kova" on the phone and grant the permissions it asks for.' -ForegroundColor Green
 } else {
     Write-Host ''
     Write-Host 'Install failed. Run "adb devices" and make sure the phone is listed as "device" (not offline).' -ForegroundColor Red

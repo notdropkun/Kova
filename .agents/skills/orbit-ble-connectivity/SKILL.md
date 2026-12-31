@@ -1,11 +1,11 @@
 ---
 name: orbit-ble-connectivity
-description: Diagnose or change Orbit's watch-PC Bluetooth LE link (GATT server, Windows WinRT client, pairing, heartbeat, reconnects, packet priority, MTU). Use when the watch disconnects, reconnects repeatedly, stops receiving clicks or commands, or when editing BleClient, GattLink, BleServer, PcProtocol, or the BLE protocol.
+description: Diagnose or change Kova's watch-PC Bluetooth LE link (GATT server, Windows WinRT client, pairing, heartbeat, reconnects, packet priority, MTU). Use when the watch disconnects, reconnects repeatedly, stops receiving clicks or commands, or when editing BleClient, GattLink, BleServer, PcProtocol, or the BLE protocol.
 ---
 
-# Orbit BLE connectivity
+# Kova BLE connectivity
 
-The watch is the GATT server and the only controller. The Windows app is the
+The watch is the GATT server and the only controller. (Kova uses Kova.exe; OrbitPC is the preserved module/project name.) The Windows app is the
 GATT client and may send only pairing handshake packets and heartbeat
 acknowledgements. Never add PC-to-watch control.
 
@@ -64,7 +64,7 @@ PC rejects a too-small link with `BleClient.MtuError`.
 
 ## Diagnose
 ```powershell
-Get-Content "$env:LOCALAPPDATA\Orbit\orbit.log" -Tail 80
+Get-Content "$env:LOCALAPPDATA\Kova\kova.log" -Tail 80
 & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" logcat -s OrbitBle
 ```
 Healthy log shape: one `BLE connected ... (session N)`, one `authenticated`,

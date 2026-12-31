@@ -22,7 +22,7 @@ public sealed class TrayIcon : IDisposable
         _generatedIcon = CreateIcon();
         _icon = new NotifyIcon
         {
-            Text = "Orbit",
+            Text = BeaconTokens.AppName,
             Icon = _generatedIcon,
             Visible = true,
         };
@@ -94,8 +94,8 @@ public sealed class TrayIcon : IDisposable
     {
         if (_balloonShown) return;
         _balloonShown = true;
-        _icon.BalloonTipTitle = "Orbit";
-        _icon.BalloonTipText = "Orbit is still running in the tray.";
+        _icon.BalloonTipTitle = BeaconTokens.AppName;
+        _icon.BalloonTipText = $"{BeaconTokens.AppName} is still running in the tray.";
         _icon.ShowBalloonTip(3000);
     }
 
@@ -114,14 +114,14 @@ public sealed class TrayIcon : IDisposable
             bgPath.AddArc(1f, 19f, 12f, 12f, 90f, 90f);
             bgPath.CloseFigure();
 
-            using var bgBrush = new SolidBrush(Color.FromArgb(0x08, 0x0B, 0x12));
+            using var bgBrush = new SolidBrush(ColorTranslator.FromHtml(BeaconTokens.Dark.BgPrimary));
             graphics.FillPath(bgBrush, bgPath);
 
-            var orbitCyan = Color.FromArgb(0x64, 0xD2, 0xFF);
-            using var ring = new Pen(orbitCyan, 2.5f);
+            var accent = ColorTranslator.FromHtml(BeaconTokens.Dark.Accent);
+            using var ring = new Pen(accent, 2.5f);
             graphics.DrawEllipse(ring, 7.5f, 7.5f, 17f, 17f);
 
-            using var satellite = new SolidBrush(orbitCyan);
+            using var satellite = new SolidBrush(ColorTranslator.FromHtml(BeaconTokens.Dark.AccentGlow));
             graphics.FillEllipse(satellite, 19.8f, 9.2f, 5f, 5f);
         }
 

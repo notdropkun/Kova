@@ -30,9 +30,9 @@ class RotaryClicksTest {
 
     @Test fun leftTurnIsLeftClickAndRightTurnIsRightClick() {
         val rotary = RotaryClicks(detentPixels = 120f)
-        assertEquals(false, rotary.clickRightForSteps(rotary.onScroll(-120f)))
-        assertEquals(true, rotary.clickRightForSteps(rotary.onScroll(120f)))
-        assertEquals(null, rotary.clickRightForSteps(0))
+        assertEquals(false, rotary.clickRightForSteps(rotary.onScroll(-120f), nowMs = 1_000))
+        assertEquals(true, rotary.clickRightForSteps(rotary.onScroll(120f), nowMs = 2_000))
+        assertEquals(null, rotary.clickRightForSteps(0, nowMs = 3_000))
     }
 
     @Test fun ignoresNoise() {

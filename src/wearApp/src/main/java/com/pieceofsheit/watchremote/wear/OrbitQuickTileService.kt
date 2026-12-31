@@ -14,8 +14,8 @@ import androidx.wear.tiles.RequestBuilders.TileRequest
 import androidx.wear.tiles.TileBuilders.Tile
 
 /**
- * Second Orbit tile: one user-chosen device + command. It only reads in-memory
- * link state (no polling) and degrades to an "offline" card with an Orbit
+ * Second Kova tile: one user-chosen device + command. It only reads in-memory
+ * link state (no polling) and degrades to an "offline" card with an Kova
  * launcher button when the target cannot be reached.
  */
 class OrbitQuickTileService : Material3TileService() {
@@ -54,7 +54,7 @@ class OrbitQuickTileService : Material3TileService() {
                                 addContent(
                                     Row.Builder().apply {
                                         addContent(text("● ".layoutString, color = accentColor))
-                                        addContent(text("Orbit".layoutString, color = TileTextColor))
+                                        addContent(text("Kova".layoutString, color = TileTextColor))
                                     }.build(),
                                 )
                                 addContent(text(device.label.layoutString, color = TileMutedColor))
@@ -79,7 +79,7 @@ class OrbitQuickTileService : Material3TileService() {
                                             onClick = hubClick,
                                             shape = shape,
                                             colors = surfaceColors,
-                                            labelContent = { text("Open Orbit".layoutString) },
+                                            labelContent = { text("Open Kova".layoutString) },
                                         ),
                                     )
                                 }

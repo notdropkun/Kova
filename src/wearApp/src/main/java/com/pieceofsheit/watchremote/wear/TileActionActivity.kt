@@ -51,7 +51,7 @@ class TileActionActivity : ComponentActivity() {
                     if (!store.paired) {
                         Toast.makeText(
                             this@TileActionActivity,
-                            "Pair Android TV in Orbit first",
+                            "Pair Android TV in Kova first",
                             Toast.LENGTH_SHORT,
                         ).show()
                         finish()

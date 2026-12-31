@@ -79,6 +79,34 @@ public sealed class WindowController
         else Log.Write($"Lock failed with error {Marshal.GetLastWin32Error()}.");
     }
 
+    public void CloseForeground()
+    {
+        var hwnd = GetForegroundWindow();
+        if (hwnd != IntPtr.Zero) PostMessage(hwnd, WmClose, IntPtr.Zero, IntPtr.Zero);
+    }
+
+    public void MinimizeForeground()
+    {
+        var hwnd = GetForegroundWindow();
+        if (hwnd != IntPtr.Zero) ShowWindow(hwnd, 6); // SW_MINIMIZE
+    }
+
+    public void ToggleMaximizeForeground()
+    {
+        var hwnd = GetForegroundWindow();
+        if (hwnd == IntPtr.Zero) return;
+        ShowWindow(hwnd, IsZoomed(hwnd) ? 9 : 3); // SW_RESTORE : SW_MAXIMIZE
+    }
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsZoomed(IntPtr hWnd);
+
     private static uint ShellProcessId()
     {
         var shell = GetShellWindow();

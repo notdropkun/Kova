@@ -1,4 +1,4 @@
-# Skills — Orbit
+# Skills — Kova
 
 Project-scoped skills live in `.agents/skills/<id>/SKILL.md`. They travel with
 the project, so backups and T3 Code/OpenCode sessions keep them. OpenCode
@@ -6,21 +6,23 @@ advertises them automatically; Codex, Gemini and T3 Code may not. If a harness
 does not load a skill, read the `SKILL.md` file directly (see `AGENTS.md`).
 `GEMINI.md` is only a pointer to `AGENTS.md`.
 
-**Total: 38 project-scoped skills** — 5 Orbit, 11 Android, 20 lock-pinned UI/motion,
-2 unmanaged UI/design. Global/user skills are not counted here.
+**Total: 38 project-scoped skills** — 5 Kova (ids still prefixed `orbit-`), 11 Android,
+20 lock-pinned UI/motion, 2 unmanaged UI/design. Global/user skills are not counted here.
 
-## Orbit skills (5, hand-written)
+## Kova skills (5, hand-written)
 | Skill | Use for |
 | --- | --- |
 | `orbit-project-engineer` | Architecture, invariants, protocol, build/test gates, authoritative docs |
-| `orbit-wear-experience` | Wear Compose Material 2 hub, screens, dial geometry, air mouse, tile |
+| `orbit-wear-experience` | Wear Compose Material 2 hub, screens, dial geometry, air mouse, tiles |
 | `orbit-device-testing` | Wireless ADB install, BLE spike, manual hardware checklist |
 | `orbit-ble-connectivity` | GATT lifecycle, pairing, heartbeat, reconnects, MTU, packet priority |
 | `orbit-air-mouse` | Absolute pointer, calibration, bezel clicks, two-finger drag, tuning |
 
-> **Maintenance note:** the Orbit skills were refreshed on 2026-12-22 for the current hub,
-> round-screen scrolling, watch actions (`CLEAN_RAM`) and removal of dwell/twist.
-> If a skill and the docs diverge later, `PROJECT_CONTEXT.md` and `HANDOFF.md` win.
+> **Maintenance note:** skill ids stay `orbit-*` for compatibility, but their content
+> describes Kova. They were refreshed for the Kova v1.0 state (2026-12-31): phone local
+> Wi-Fi PC Screen (`INTERNET` scoped to local LAN), Kova branding, hub, round-screen
+> scrolling, watch actions (`CLEAN_RAM`) and removal of dwell/twist. If a skill and the
+> docs diverge later, `PROJECT_CONTEXT.md` and `HANDOFF.md` win.
 
 ## Official Android skills (11, managed by `android skills` / `skills`)
 Installed from Google's Android skills catalogue; each carries its own
@@ -29,7 +31,7 @@ Installed from Google's Android skills catalogue; each carries its own
 | Skill | Use for |
 | --- | --- |
 | `android-cli` | `android` CLI: SDK/AVD/device/APK/preview tasks |
-| `wear-compose-m3` | Wear Compose M3 guidance; reference only — Orbit stays on M2 |
+| `wear-compose-m3` | Wear Compose M3 guidance; reference only — Kova stays on M2 |
 | `android-intent-security` | Intent redirection / exported-component audit |
 | `android-permissions-security` | Permission and IPC component hardening |
 | `testing-setup` | Unit/UI/screenshot/e2e strategy and harnesses |
@@ -90,7 +92,7 @@ them without approval.
 
 ## Provenance and maintenance
 - `skills-lock.json` pins 20 `emilkowalski/skills` entries by commit.
-- The 10 Android skills are managed by `android skills`, not the lock file.
+- The Android skills are managed by `android skills`, not the lock file.
 - The 5 `orbit-*` skills are hand-written; keep them aligned with `AGENTS.md`,
   `PROJECT_CONTEXT.md`, `HANDOFF.md` and `src/README.md`.
 - Update `orbit-air-mouse` tuning guidance after the hardware pointing gate; keep

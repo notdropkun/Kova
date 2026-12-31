@@ -35,7 +35,7 @@ sealed interface QuickRoute {
     }
 }
 
-/** Maps a deep-link route to the Orbit screen it opens, or null for one-shot commands. */
+/** Maps a deep-link route to the Kova screen it opens, or null for one-shot commands. */
 object OrbitRoutes {
     fun screenFor(route: QuickRoute): OrbitScreen? = when (route) {
         QuickRoute.Hub -> OrbitScreen.Hub

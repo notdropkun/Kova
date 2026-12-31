@@ -330,7 +330,7 @@ class WatchMusicService : Service() {
         activeSession.setPlaybackState(state)
         activeSession.setMetadata(
             MediaMetadata.Builder()
-                .putString(MediaMetadata.METADATA_KEY_TITLE, track?.name ?: "Orbit Music")
+                .putString(MediaMetadata.METADATA_KEY_TITLE, track?.name ?: "Kova Music")
                 .putString(MediaMetadata.METADATA_KEY_ARTIST, "Watch")
                 .putLong(MediaMetadata.METADATA_KEY_DURATION, duration)
                 .build(),
@@ -344,7 +344,7 @@ class WatchMusicService : Service() {
         val playing = WatchMusicController.playing.value
         val builder = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher)
-            .setContentTitle(track?.name ?: "Orbit Music")
+            .setContentTitle(track?.name ?: "Kova Music")
             .setContentText(if (playing) "Playing on watch" else "Paused")
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOngoing(playing)

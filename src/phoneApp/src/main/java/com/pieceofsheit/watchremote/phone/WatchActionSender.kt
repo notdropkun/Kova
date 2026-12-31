@@ -15,7 +15,8 @@ import java.util.UUID
 /**
  * Phone -> watch requests for the fixed, approved watch action set (Part 4A).
  * The watch must approve this phone once under Settings, Controller access.
- * Requests go over the Wear OS data layer; no phone INTERNET permission.
+ * Requests go over the Wear OS data layer; the phone's INTERNET permission is
+ * reserved for local Wi-Fi PC Screen/beam.
  */
 object WatchActionSender {
     private const val PREFS = "orbit_phone_actions"

@@ -14,15 +14,15 @@ public sealed class BleClient
         "Bluetooth MTU is too small. Move the watch and PC closer and retry.";
 
     private const int PairingMtu = 40;
-    private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(5);
-    private static readonly TimeSpan ScanTimeout = TimeSpan.FromSeconds(8);
+    private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan ScanTimeout = TimeSpan.FromSeconds(6);
     // BleClient only runs with a stored token, which the watch auto-approves.
     // A user-driven first pairing uses PairingService and its own 60 s window.
     private static readonly TimeSpan ApprovalTimeout = TimeSpan.FromSeconds(15);
     // A healthy watch sends a heartbeat every 4 s. Windows can keep reporting a
     // GATT link as connected after the watch app restarts, so the missing
     // heartbeat is the reliable dead-link signal.
-    private static readonly TimeSpan HeartbeatTimeout = TimeSpan.FromSeconds(20);
+    private static readonly TimeSpan HeartbeatTimeout = TimeSpan.FromSeconds(28);
 
     private readonly SemaphoreSlim _writeGate = new(1, 1);
     private volatile GattLink? _link;
@@ -101,6 +101,12 @@ public sealed class BleClient
         link?.Dispose();
         cts?.Dispose();
         State = string.IsNullOrEmpty(_tokenHex) ? LinkState.NotPaired : LinkState.Disconnected;
+    }
+
+    public async Task ReconnectNowAsync()
+    {
+        if (string.IsNullOrEmpty(_tokenHex)) return;
+        await StartAsync(_tokenHex, _watchName, _pcName);
     }
 
     public async Task ForgetAsync()

@@ -125,7 +125,7 @@ private fun BeamFileList(
         ScalingLazyColumn(
             modifier = Modifier.fillMaxSize(),
             state = rememberScalingLazyListState(),
-            contentPadding = PaddingValues(start = 10.dp, end = 10.dp, top = 34.dp, bottom = 32.dp),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 36.dp, bottom = 36.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -198,8 +198,8 @@ private fun BeamFileList(
                             color = OrbitColor.Text,
                         )
                         Text(
-                            text = "On your phone open Orbit → Send, or share a photo, song, " +
-                                "note or APK to Orbit.",
+                            text = "On your phone open Kova → Send, or share a photo, song, " +
+                                "note or APK to Kova.",
                             fontSize = 11.sp,
                             color = OrbitColor.Muted,
                         )
@@ -762,7 +762,7 @@ private fun BeamFileDetails(
                     text = if (canInstall) {
                         "The watch asks before installing."
                     } else {
-                        "Orbit needs permission to install apps on this watch."
+                        "Kova needs permission to install apps on this watch."
                     },
                     fontSize = 10.sp,
                     color = OrbitColor.Muted,
@@ -774,7 +774,7 @@ private fun BeamFileDetails(
 
 private fun installLabel(state: BeamInstallState): String = when (state.phase) {
     InstallPhase.INSTALLING -> "Installing…"
-    InstallPhase.NEEDS_PERMISSION -> "Allow app installs for Orbit, then tap Install"
+    InstallPhase.NEEDS_PERMISSION -> "Allow app installs for Kova, then tap Install"
     InstallPhase.INSTALLED -> "Installed"
     InstallPhase.FAILED -> state.message?.takeIf { it.isNotBlank() } ?: "Install failed"
 }

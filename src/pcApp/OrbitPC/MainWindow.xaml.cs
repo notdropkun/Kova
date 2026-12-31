@@ -7,10 +7,12 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using OrbitPC.Ble;
 using OrbitPC.Audio;
 using OrbitPC.Config;
+using OrbitPC.Controls;
 using OrbitPC.Input;
 using OrbitPC.Lan;
 using OrbitPC.Windows;
@@ -21,62 +23,36 @@ namespace OrbitPC;
 
 public partial class MainWindow : Window
 {
+    private static System.Windows.Media.Color ParseColor(string hex) =>
+        (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(hex);
+
     private static readonly Brush GoodBrush =
-        new SolidColorBrush(System.Windows.Media.Color.FromRgb(0x3F, 0xB9, 0x50));
-    private static readonly Brush GoodSoftBrush =
-        new SolidColorBrush(System.Windows.Media.Color.FromRgb(0x1F, 0x3A, 0x2A));
-    private static readonly Brush MutedBrush =
-        new SolidColorBrush(System.Windows.Media.Color.FromRgb(0xA1, 0xA7, 0xB5));
+        new SolidColorBrush(ParseColor(BeaconTokens.SuccessHex));
     private static readonly Brush ErrorBrush =
-        new SolidColorBrush(System.Windows.Media.Color.FromRgb(0xFF, 0x45, 0x3A));
-    private static readonly Brush ErrorSoftBrush =
-        new SolidColorBrush(System.Windows.Media.Color.FromRgb(0x3A, 0x16, 0x1A));
+        new SolidColorBrush(ParseColor(BeaconTokens.DangerHex));
     private static readonly Brush WarnBrush =
-        new SolidColorBrush(System.Windows.Media.Color.FromRgb(0xFF, 0xD6, 0x0A));
-    private static readonly Brush SurfaceVariantBrush =
-        new SolidColorBrush(System.Windows.Media.Color.FromRgb(0x17, 0x19, 0x22));
-    private static readonly Brush PillIdleBrush =
-        new SolidColorBrush(System.Windows.Media.Color.FromRgb(0x1B, 0x1F, 0x29));
-    private static readonly Brush PillIdleBorderBrush =
-        new SolidColorBrush(System.Windows.Media.Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF));
+        new SolidColorBrush(ParseColor(BeaconTokens.WarningHex));
 
-    private sealed record AccentThemeSpec(
-        System.Windows.Media.Color Primary,
-        System.Windows.Media.Color Hover,
-        System.Windows.Media.Color Pressed,
-        System.Windows.Media.Color Soft,
-        System.Windows.Media.Color Ink);
+    private Brush _goodSoftBrush =
+        new SolidColorBrush(System.Windows.Media.Color.FromRgb(0x13, 0x2E, 0x1D));
+    private Brush _mutedBrush =
+        new SolidColorBrush(ParseColor(BeaconTokens.Dark.TextSecondary));
+    private Brush _errorSoftBrush =
+        new SolidColorBrush(System.Windows.Media.Color.FromRgb(0x3A, 0x16, 0x1A));
+    private Brush _surfaceVariantBrush =
+        new SolidColorBrush(ParseColor(BeaconTokens.Dark.SurfaceMuted));
+    private Brush _pillIdleBrush =
+        new SolidColorBrush(ParseColor(BeaconTokens.Dark.SurfaceMuted));
+    private Brush _pillIdleBorderBrush =
+        new SolidColorBrush(ParseColor(BeaconTokens.Dark.Hairline));
 
-    private static readonly Dictionary<string, AccentThemeSpec> AccentThemes = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["Blue"] = new(
-            System.Windows.Media.Color.FromRgb(0x5B, 0x97, 0xFF),
-            System.Windows.Media.Color.FromRgb(0x78, 0xAB, 0xFF),
-            System.Windows.Media.Color.FromRgb(0x43, 0x80, 0xEC),
-            System.Windows.Media.Color.FromRgb(0x13, 0x22, 0x40),
-            System.Windows.Media.Color.FromRgb(0x04, 0x0B, 0x1A)),
-        ["Pink"] = new(
-            System.Windows.Media.Color.FromRgb(0xFF, 0x5C, 0xA8),
-            System.Windows.Media.Color.FromRgb(0xFF, 0x7B, 0xB8),
-            System.Windows.Media.Color.FromRgb(0xDE, 0x42, 0x8C),
-            System.Windows.Media.Color.FromRgb(0x34, 0x12, 0x25),
-            System.Windows.Media.Color.FromRgb(0x14, 0x03, 0x0C)),
-        ["Purple"] = new(
-            System.Windows.Media.Color.FromRgb(0xA6, 0x7B, 0xFF),
-            System.Windows.Media.Color.FromRgb(0xB8, 0x94, 0xFF),
-            System.Windows.Media.Color.FromRgb(0x8B, 0x5D, 0xEB),
-            System.Windows.Media.Color.FromRgb(0x24, 0x17, 0x3D),
-            System.Windows.Media.Color.FromRgb(0x0E, 0x07, 0x1D)),
-        ["Teal"] = new(
-            System.Windows.Media.Color.FromRgb(0x2C, 0xE6, 0xC8),
-            System.Windows.Media.Color.FromRgb(0x52, 0xEE, 0xD5),
-            System.Windows.Media.Color.FromRgb(0x1D, 0xC4, 0xA9),
-            System.Windows.Media.Color.FromRgb(0x0F, 0x2E, 0x2A),
-            System.Windows.Media.Color.FromRgb(0x04, 0x15, 0x12)),
-    };
-
-    private static Brush _accentBrush = new SolidColorBrush(AccentThemes["Blue"].Primary);
-    private static Brush _accentSoftBrush = new SolidColorBrush(AccentThemes["Blue"].Soft);
+    // Kova Pearl & Ice (Dark) / Pearl & Gold (Light) runtime accent brushes
+    private Brush _accentBrush =
+        new SolidColorBrush(ParseColor(BeaconTokens.Dark.Accent));
+    private Brush _accentSoftBrush =
+        new SolidColorBrush(ParseColor(BeaconTokens.Dark.AccentSoft));
+    private bool _isDarkTheme = true;
+    private int? _lastBattery;
 
     private readonly ConfigStore _store;
     private readonly OrbitConfig _config;
@@ -89,6 +65,7 @@ public partial class MainWindow : Window
     private readonly TextTransferService _textTransfer;
     private readonly LanStore _lanStore;
     private readonly LanServer _lan;
+    private readonly PhoneDesktopServer _phoneServer;
     private readonly PcMediaWatcher _media = new();
     private readonly string _controllerId;
     private readonly DispatcherTimer _noticeTimer = new() { Interval = TimeSpan.FromSeconds(4) };
@@ -132,13 +109,18 @@ public partial class MainWindow : Window
 
         var lanRoot = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Orbit");
+            "Kova");
         _controllerId = LoadControllerId(Path.Combine(lanRoot, "controller.id"));
         _lanStore = new LanStore(Path.Combine(lanRoot, "lan.json"));
         _lan = new LanServer(
             _lanStore,
             onCommand: command => Dispatcher.BeginInvoke(new Action(() =>
             {
+                if (command.StartsWith("theme:", StringComparison.OrdinalIgnoreCase))
+                {
+                    ApplyWatchTheme(command["theme:".Length..]);
+                    return;
+                }
                 if (!_router.Handle(command)) Log.Write($"Unknown LAN command: {command}");
             })),
             onText: text => Dispatcher.BeginInvoke(new Action(() => _textTransfer.Deliver(text))),
@@ -154,17 +136,70 @@ public partial class MainWindow : Window
         _lan.FileReceived += file => Dispatcher.BeginInvoke(new Action(() =>
         {
             SetFileRelayState($"Saved {file.Meta.Name} from the watch.", GoodBrush);
-            Notice($"Saved {file.Meta.Name} to Downloads\\Orbit.");
+            Notice($"Saved {file.Meta.Name} to Downloads.");
         }));
+        _phoneServer = new PhoneDesktopServer(
+            _pcName,
+            onPointer: (nx, ny, act) =>
+            {
+                _input.MoveAbsolute((int)Math.Round(nx * 65535), (int)Math.Round(ny * 65535));
+                if (act == 0) return;
+                _ = Task.Run(async () =>
+                {
+                    await Task.Delay(8).ConfigureAwait(false);
+                    switch (act)
+                    {
+                        case 1: _input.Click(false); break;
+                        case 2: _input.Click(true, bypassGuard: true); break;
+                        case 3: _input.MouseButton(false, true); break;
+                        case 4: _input.MouseButton(false, false); break;
+                        case 5:
+                            _input.Click(false);
+                            await Task.Delay(95).ConfigureAwait(false);
+                            _input.Click(false);
+                            break;
+                    }
+                });
+            },
+            onRelMove: (dx, dy) => _input.MoveRelative(dx, dy),
+            onScroll: dy => _input.Wheel(dy),
+            onText: text => Dispatcher.BeginInvoke(new Action(() => _textTransfer.Deliver(text))),
+            onAction: act => Dispatcher.BeginInvoke(new Action(() => HandlePhoneRemoteAction(act))),
+            onFileSaved: (name, _) => Dispatcher.BeginInvoke(new Action(() =>
+            {
+                PcSounds.Play(PcSounds.Cue.Connected);
+                Notice($"Received {name} from Phone -> Downloads.");
+            })));
+        _phoneServer.PhoneConnectionChanged += (connected, ip) =>
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                SuperDeviceStage?.UpdatePhoneState(connected || _lan.Status.Connected, connected ? $"Wi-Fi · {ip}" : null);
+                if (connected)
+                {
+                    PcSounds.Play(PcSounds.Cue.Connected);
+                    Notice($"Phone connected over Wi-Fi ({ip}).");
+                }
+            }));
         _media.Changed += info =>
             Dispatcher.BeginInvoke(new Action(() => PublishNowPlaying(info)));
 
         AutostartCheck.IsChecked = Autostart.IsEnabled();
         PcSounds.Enabled = _config.PcSounds;
         PcSoundCheck.IsChecked = _config.PcSounds;
-        ApplyAccent(_config.Accent, save: false);
+        _input.RightClickGuard = _config.RightClickGuard;
+        RightClickGuardCheck.IsChecked = _config.RightClickGuard;
+        UpdateHeaderSoundPill();
+        SuperDeviceStage.SetPcName(_pcName);
+        SuperDeviceStage.SatelliteActivated += OnSuperDeviceSatelliteActivated;
+        UpdateSensitivityPills(_config.Paired ? _config.Sensitivity : -1);
+
+        // Global SFX hook on every interactive control + responsive window adaptation
+        AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent,
+            new RoutedEventHandler(OnAnyControlClick), handledEventsToo: true);
+        SizeChanged += OnWindowSizeChanged;
         PcNameBox.Text = _pcName;
         HeroPcText.Text = $"This PC · {_pcName}";
+        SuperDeviceStage.SetPcName(_pcName);
         SensitivityText.Text = SensitivityName(_config.Sensitivity);
         UpdateSensitivityPills(_config.Sensitivity);
         WatchNameText.Text = _config.WatchName ?? "No watch paired";
@@ -198,6 +233,11 @@ public partial class MainWindow : Window
             Dispatcher.BeginInvoke(new Action(() => _textTransfer.OnTextChunk(chunk)));
         _ble.CommandReceived += command => Dispatcher.BeginInvoke(new Action(() =>
         {
+            if (command.StartsWith("theme:", StringComparison.OrdinalIgnoreCase))
+            {
+                ApplyWatchTheme(command["theme:".Length..]);
+                return;
+            }
             if (!_router.Handle(command)) Log.Write($"Unknown PC command: {command}");
         }));
         _ble.Heartbeat += (sensitivity, battery, charging) =>
@@ -229,6 +269,37 @@ public partial class MainWindow : Window
     [DllImport("dwmapi.dll", PreserveSig = true)]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
 
+    [DllImport("user32.dll")]
+    private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint dwFlags);
+
+    [DllImport("user32.dll", CharSet = CharSet.Auto)]
+    private static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct POINT { public int X; public int Y; }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MINMAXINFO
+    {
+        public POINT ptReserved;
+        public POINT ptMaxSize;
+        public POINT ptMaxPosition;
+        public POINT ptMinTrackSize;
+        public POINT ptMaxTrackSize;
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
+    private struct MONITORINFO
+    {
+        public int cbSize;
+        public RECT rcMonitor;
+        public RECT rcWork;
+        public uint dwFlags;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT { public int Left, Top, Right, Bottom; }
+
     private void EnableImmersiveDarkTitleBar()
     {
         try
@@ -237,11 +308,201 @@ public partial class MainWindow : Window
             if (hwnd == IntPtr.Zero) return;
             var useDark = 1;
             DwmSetWindowAttribute(hwnd, 20, ref useDark, sizeof(int));
+            HwndSource.FromHwnd(hwnd)?.AddHook(WindowProc);
         }
         catch
         {
             // Older Windows builds silently fall back to standard border chrome.
         }
+    }
+
+    private IntPtr WindowProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        const int WM_GETMINMAXINFO = 0x0024;
+        if (msg == WM_GETMINMAXINFO && lParam != IntPtr.Zero)
+        {
+            var mmi = Marshal.PtrToStructure<MINMAXINFO>(lParam);
+            var monitor = MonitorFromWindow(hwnd, 0x00000002 /* MONITOR_DEFAULTTONEAREST */);
+            if (monitor != IntPtr.Zero)
+            {
+                var info = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+                if (GetMonitorInfo(monitor, ref info))
+                {
+                    mmi.ptMaxPosition.X = Math.Abs(info.rcWork.Left - info.rcMonitor.Left);
+                    mmi.ptMaxPosition.Y = Math.Abs(info.rcWork.Top - info.rcMonitor.Top);
+                    mmi.ptMaxSize.X = Math.Abs(info.rcWork.Right - info.rcWork.Left);
+                    mmi.ptMaxSize.Y = Math.Abs(info.rcWork.Bottom - info.rcWork.Top);
+                    Marshal.StructureToPtr(mmi, lParam, true);
+                    handled = true;
+                }
+            }
+        }
+        return IntPtr.Zero;
+    }
+
+    private void HeaderTheme_Click(object sender, RoutedEventArgs e)
+    {
+        _isDarkTheme = !_isDarkTheme;
+        ApplyBeaconTheme(_isDarkTheme);
+        Notice(_isDarkTheme
+            ? $"Switched to {BeaconTokens.Dark.Name} (Dark)."
+            : $"Switched to {BeaconTokens.Light.Name} (Light).");
+    }
+
+    private void ApplyBeaconTheme(bool isDark)
+    {
+        var bgPrimary = ParseColor(isDark ? BeaconTokens.Dark.BgPrimary : BeaconTokens.Light.BgPrimary);
+        var bgElevated = ParseColor(isDark ? BeaconTokens.Dark.BgElevated : BeaconTokens.Light.BgElevated);
+        var surface = ParseColor(isDark ? BeaconTokens.Dark.Surface : BeaconTokens.Light.Surface);
+        var surfaceMuted = ParseColor(isDark ? BeaconTokens.Dark.SurfaceMuted : BeaconTokens.Light.SurfaceMuted);
+        var primary = ParseColor(isDark ? BeaconTokens.Dark.Primary : BeaconTokens.Light.Primary);
+        var primaryInk = ParseColor(isDark ? BeaconTokens.Dark.PrimaryInk : BeaconTokens.Light.PrimaryInk);
+        var accent = ParseColor(isDark ? BeaconTokens.Dark.Accent : BeaconTokens.Light.Accent);
+        var accentGlow = ParseColor(isDark ? BeaconTokens.Dark.AccentGlow : BeaconTokens.Light.AccentGlow);
+        var accentSoft = ParseColor(isDark ? BeaconTokens.Dark.AccentSoft : BeaconTokens.Light.AccentSoft);
+        var accentInk = ParseColor(isDark ? BeaconTokens.Dark.AccentInk : BeaconTokens.Light.AccentInk);
+        var textPrimary = ParseColor(isDark ? BeaconTokens.Dark.TextPrimary : BeaconTokens.Light.TextPrimary);
+        var textSecondary = ParseColor(isDark ? BeaconTokens.Dark.TextSecondary : BeaconTokens.Light.TextSecondary);
+        var hairline = ParseColor(isDark ? BeaconTokens.Dark.Hairline : BeaconTokens.Light.Hairline);
+        var specularRim = ParseColor(isDark ? BeaconTokens.Dark.SpecularRim : BeaconTokens.Light.SpecularRim);
+
+        var accentPressed = isDark
+            ? System.Windows.Media.Color.FromRgb(0x38, 0xBD, 0xF8)
+            : System.Windows.Media.Color.FromRgb(0x9A, 0x74, 0x30);
+        var chromeColor = System.Windows.Media.Color.FromArgb(0xE0, bgElevated.R, bgElevated.G, bgElevated.B);
+        var controlHover = isDark
+            ? System.Windows.Media.Color.FromRgb(0x1D, 0x24, 0x30)
+            : System.Windows.Media.Color.FromRgb(0xE4, 0xDE, 0xD2);
+        var controlPressed = isDark
+            ? System.Windows.Media.Color.FromRgb(0x13, 0x18, 0x22)
+            : System.Windows.Media.Color.FromRgb(0xDA, 0xD3, 0xC5);
+        var scrollThumb = isDark
+            ? System.Windows.Media.Color.FromRgb(0x26, 0x30, 0x42)
+            : System.Windows.Media.Color.FromRgb(0xC8, 0xC1, 0xB4);
+        var scrollHover = isDark
+            ? System.Windows.Media.Color.FromRgb(0x3A, 0x49, 0x63)
+            : System.Windows.Media.Color.FromRgb(0xA8, 0x9F, 0x91);
+
+        var dict = System.Windows.Application.Current.Resources;
+        dict["BackgroundColor"] = bgPrimary;
+        dict["ElevatedColor"] = bgElevated;
+        dict["SurfaceColor"] = surface;
+        dict["SurfaceVariantColor"] = surfaceMuted;
+        dict["TextColor"] = textPrimary;
+        dict["MutedColor"] = textSecondary;
+        dict["PrimaryColor"] = primary;
+        dict["PrimaryInkColor"] = primaryInk;
+        dict["AccentColor"] = accent;
+        dict["AccentHoverColor"] = accentGlow;
+        dict["AccentPressedColor"] = accentPressed;
+        dict["AccentSoftColor"] = accentSoft;
+        dict["AccentInkColor"] = accentInk;
+        dict["WindowsColor"] = accent;
+        dict["LineColor"] = hairline;
+        dict["SpecularRimColor"] = specularRim;
+
+        dict["BackgroundBrush"] = new SolidColorBrush(bgPrimary);
+        dict["ElevatedBrush"] = new SolidColorBrush(bgElevated);
+        dict["SurfaceBrush"] = new SolidColorBrush(surface);
+        dict["SurfaceVariantBrush"] = new SolidColorBrush(surfaceMuted);
+        dict["TextBrush"] = new SolidColorBrush(textPrimary);
+        dict["MutedBrush"] = new SolidColorBrush(textSecondary);
+        dict["PrimaryBrush"] = new SolidColorBrush(primary);
+        dict["PrimaryInkBrush"] = new SolidColorBrush(primaryInk);
+        dict["WindowsBrush"] = new SolidColorBrush(accent);
+        dict["AccentBrush"] = new SolidColorBrush(accent);
+        dict["AccentHoverBrush"] = new SolidColorBrush(accentGlow);
+        dict["AccentPressedBrush"] = new SolidColorBrush(accentPressed);
+        dict["AccentInkBrush"] = new SolidColorBrush(accentInk);
+        dict["AccentSoftBrush"] = new SolidColorBrush(accentSoft);
+        dict["AccentBorderBrush"] = new SolidColorBrush(System.Windows.Media.Color.FromArgb(0x55, accent.R, accent.G, accent.B));
+        dict["SelectedItemBrush"] = new SolidColorBrush(accentSoft);
+        dict["SelectedItemBorderBrush"] = new SolidColorBrush(accent);
+        dict["LineBrush"] = new SolidColorBrush(hairline);
+        dict["GlassRimBrush"] = new SolidColorBrush(isDark ? specularRim : hairline);
+        dict["GlassChromeBrush"] = new SolidColorBrush(chromeColor);
+        dict["ControlHoverBrush"] = new SolidColorBrush(controlHover);
+        dict["ControlPressedBrush"] = new SolidColorBrush(controlPressed);
+        dict["SwitchThumbIdleBrush"] = new SolidColorBrush(textSecondary);
+        dict["ScrollThumbBrush"] = new SolidColorBrush(scrollThumb);
+        dict["ScrollThumbHoverBrush"] = new SolidColorBrush(scrollHover);
+
+        dict["WindowBackgroundBrush"] = new LinearGradientBrush(
+            new GradientStopCollection
+            {
+                new GradientStop(bgElevated, 0),
+                new GradientStop(bgPrimary, 0.45),
+                new GradientStop(bgPrimary, 1),
+            },
+            new System.Windows.Point(0, 0),
+            new System.Windows.Point(0, 1));
+
+        dict["HeroGlowBrush"] = new LinearGradientBrush(
+            new GradientStopCollection
+            {
+                new GradientStop(accentSoft, 0),
+                new GradientStop(surface, 0.6),
+                new GradientStop(bgElevated, 1),
+            },
+            new System.Windows.Point(0, 0),
+            new System.Windows.Point(1, 1));
+
+        _accentBrush = new SolidColorBrush(accent);
+        _accentSoftBrush = new SolidColorBrush(accentSoft);
+        _mutedBrush = new SolidColorBrush(textSecondary);
+        _surfaceVariantBrush = new SolidColorBrush(surfaceMuted);
+        _pillIdleBrush = new SolidColorBrush(surfaceMuted);
+        _pillIdleBorderBrush = new SolidColorBrush(hairline);
+        _goodSoftBrush = new SolidColorBrush(isDark
+            ? System.Windows.Media.Color.FromRgb(0x13, 0x2E, 0x1D)
+            : System.Windows.Media.Color.FromRgb(0xE6, 0xF7, 0xEC));
+        _errorSoftBrush = new SolidColorBrush(isDark
+            ? System.Windows.Media.Color.FromRgb(0x3A, 0x16, 0x1A)
+            : System.Windows.Media.Color.FromRgb(0xFD, 0xEB, 0xEA));
+
+        SuperDeviceStage?.SetTheme(isDark);
+
+        if (HeaderThemeText is not null)
+            HeaderThemeText.Text = isDark ? BeaconTokens.Dark.Name : BeaconTokens.Light.Name;
+        if (ThemeCardTitleText is not null)
+            ThemeCardTitleText.Text = $"{BeaconTokens.AppName} · {(isDark ? BeaconTokens.Dark.Name : BeaconTokens.Light.Name)}";
+        if (ThemeHexText is not null)
+            ThemeHexText.Text = isDark ? BeaconTokens.Dark.Accent : BeaconTokens.Light.Accent;
+        if (SettingsThemeButton is not null)
+            SettingsThemeButton.Content = isDark ? "Switch to Light" : "Switch to Dark";
+
+        UpdateStatus(_ble.State);
+        UpdateSensitivityPills(_config.Paired ? _config.Sensitivity : -1);
+    }
+
+    private void ApplyWatchTheme(string themeName)
+    {
+        var (primary, hover, soft) = themeName.Trim().ToUpperInvariant() switch
+        {
+            "AMBER" or "COBALT" => (
+                System.Windows.Media.Color.FromRgb(0x3B, 0x82, 0xF6),
+                System.Windows.Media.Color.FromRgb(0x60, 0xA5, 0xFA),
+                System.Windows.Media.Color.FromRgb(0x10, 0x20, 0x42)),
+            "TEAL" or "EMERALD" => (
+                System.Windows.Media.Color.FromRgb(0x10, 0xB9, 0x81),
+                System.Windows.Media.Color.FromRgb(0x34, 0xD3, 0x99),
+                System.Windows.Media.Color.FromRgb(0x0C, 0x26, 0x1D)),
+            "PINK" or "ROSE" => (
+                System.Windows.Media.Color.FromRgb(0xFB, 0x71, 0x85),
+                System.Windows.Media.Color.FromRgb(0xFD, 0xA4, 0xAF),
+                System.Windows.Media.Color.FromRgb(0x2D, 0x12, 0x1B)),
+            _ => (
+                System.Windows.Media.Color.FromRgb(0x63, 0x66, 0xF1),
+                System.Windows.Media.Color.FromRgb(0x81, 0x8C, 0xF8),
+                System.Windows.Media.Color.FromRgb(0x1A, 0x1D, 0x3B)),
+        };
+
+        Resources["AccentBrush"] = new SolidColorBrush(primary);
+        Resources["AccentHoverBrush"] = new SolidColorBrush(hover);
+        Resources["AccentSoftBrush"] = new SolidColorBrush(soft);
+        Resources["SelectedItemBorderBrush"] = new SolidColorBrush(primary);
+        Resources["AccentBorderBrush"] = new SolidColorBrush(
+            System.Windows.Media.Color.FromArgb(0x55, primary.R, primary.G, primary.B));
     }
 
     public event Action? HiddenToTray;
@@ -298,6 +559,39 @@ public partial class MainWindow : Window
         ControlTabPanel.Visibility = tag == "control" ? Visibility.Visible : Visibility.Collapsed;
         ConnectTabPanel.Visibility = tag == "connect" ? Visibility.Visible : Visibility.Collapsed;
         SettingsTabPanel.Visibility = tag == "settings" ? Visibility.Visible : Visibility.Collapsed;
+        if (HeaderSubtitleTag is not null)
+        {
+            HeaderSubtitleTag.Text = tag switch
+            {
+                "connect" => "Devices",
+                "settings" => "Settings",
+                _ => "Control Center",
+            };
+        }
+
+        var (content, transform) = tag switch
+        {
+            "connect" => (ConnectTabContent, ConnectRevealTransform),
+            "settings" => (SettingsTabContent, SettingsRevealTransform),
+            _ => (ControlTabContent, ControlRevealTransform),
+        };
+        RevealTabContent(content, transform);
+    }
+
+    private static void RevealTabContent(UIElement content, TranslateTransform transform)
+    {
+        if (!SystemParameters.ClientAreaAnimation)
+        {
+            content.Opacity = 1;
+            transform.Y = 0;
+            return;
+        }
+
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var fade = new DoubleAnimation(0.0, 1.0, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease };
+        var slide = new DoubleAnimation(12.0, 0.0, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease };
+        content.BeginAnimation(OpacityProperty, fade);
+        transform.BeginAnimation(TranslateTransform.YProperty, slide);
     }
 
     private void PulseTouchpad(double dx, double dy)
@@ -333,10 +627,10 @@ public partial class MainWindow : Window
 
     /// <summary>
     /// Starts BLE and the LAN server. Called from <see cref="MainWindow_Loaded"/> when the
-    /// window is shown, and directly from <c>App</c> when Orbit starts straight to the tray.
+    /// window is shown, and directly from <c>App</c> when Kova starts straight to the tray.
     /// A tray-only start never raises Loaded, so autostart used to sit in the tray with no
     /// Bluetooth and no LAN listener until someone opened the window — meaning the watch
-    /// could not reach the PC after a reboot even though Orbit was "running".
+    /// could not reach the PC after a reboot even though Kova was "running".
     /// </summary>
     public async Task BeginStartupAsync()
     {
@@ -353,6 +647,8 @@ public partial class MainWindow : Window
         }
 
         _lan.Start();
+        _phoneServer.Start();
+        SuperDeviceStage?.UpdatePhoneState(_lan.Status.Connected || _phoneServer.HasPhoneConnected, null);
         UpdateLanStatus(_lan.Status);
         _media.Start();
         PublishNowPlaying(_media.Current);
@@ -369,6 +665,7 @@ public partial class MainWindow : Window
         else
         {
             _media.Dispose();
+            _phoneServer.Dispose();
             _lan.Dispose();
         }
 
@@ -381,10 +678,10 @@ public partial class MainWindow : Window
 
         var (text, foreground, background) = state switch
         {
-            LinkState.Connected => ("Connected", GoodBrush, GoodSoftBrush),
+            LinkState.Connected => ("Connected", GoodBrush, _goodSoftBrush),
             LinkState.Connecting => ("Connecting", _accentBrush, _accentSoftBrush),
-            LinkState.Disconnected => ("Disconnected", ErrorBrush, ErrorSoftBrush),
-            _ => ("Not paired", MutedBrush, SurfaceVariantBrush),
+            LinkState.Disconnected => ("Disconnected", ErrorBrush, _errorSoftBrush),
+            _ => ("Not paired", _mutedBrush, _surfaceVariantBrush),
         };
 
         StatusPill.Background = background;
@@ -392,7 +689,7 @@ public partial class MainWindow : Window
         StatusText.Foreground = foreground;
         StatusText.Text = text;
         StatusDot.Fill = foreground;
-        ConnectionStateText.Foreground = state == LinkState.NotPaired ? MutedBrush : foreground;
+        ConnectionStateText.Foreground = state == LinkState.NotPaired ? _mutedBrush : foreground;
         ConnectionStateText.Text = state switch
         {
             LinkState.Connected => "Connected and ready for input.",
@@ -439,23 +736,28 @@ public partial class MainWindow : Window
         }
         else
         {
+            _lastBattery = null;
             SensitivityText.Text = "—";
             UpdateSensitivityPills(-1);
             ResetBattery();
         }
+
+        SuperDeviceStage?.UpdateWatchState(state, _config.WatchName, _lastBattery);
     }
 
     private void OnHeartbeat(int sensitivity, int battery, bool charging)
     {
         var level = Math.Clamp(battery, 0, 100);
+        _lastBattery = level;
         BatteryText.Text = $"{level}%";
         BatteryStateText.Text = charging ? "Charging" : "";
         BatteryStateText.Visibility = charging ? Visibility.Visible : Visibility.Collapsed;
-        BatteryFill.Width = Math.Round(76.0 * level / 100.0);
+        BatteryFill.Width = Math.Round(120.0 * level / 100.0);
         BatteryFill.Background = level <= 15 ? ErrorBrush : level <= 30 ? WarnBrush : GoodBrush;
         SensitivityText.Text = SensitivityName(sensitivity);
         UpdateSensitivityPills(sensitivity);
         LastSeenText.Text = $"Last seen {DateTime.Now:HH:mm:ss}";
+        SuperDeviceStage?.UpdateWatchState(_ble.State, _config.WatchName, level);
 
         if (_config.Sensitivity != sensitivity)
         {
@@ -471,73 +773,241 @@ public partial class MainWindow : Window
         SetPill(SensFastPill, SensFastText, level == 2);
     }
 
-    private static void SetPill(Border pill, TextBlock label, bool active)
+    private void SetPill(Border pill, TextBlock label, bool active)
     {
-        pill.Background = active ? _accentSoftBrush : PillIdleBrush;
-        pill.BorderBrush = active ? _accentBrush : PillIdleBorderBrush;
-        label.Foreground = active ? _accentBrush : MutedBrush;
+        pill.Background = active ? _accentSoftBrush : _pillIdleBrush;
+        pill.BorderBrush = active ? _accentBrush : _pillIdleBorderBrush;
+        label.Foreground = active ? _accentBrush : _mutedBrush;
         label.FontWeight = active ? FontWeights.SemiBold : FontWeights.Normal;
     }
 
-    private void Accent_Click(object sender, RoutedEventArgs e)
+    private void StatusPill_Click(object sender, MouseButtonEventArgs e)
     {
-        if (sender is System.Windows.Controls.Button { Tag: string name })
+        PcSounds.Play(PcSounds.Cue.Nav);
+        var open = DiagnosticsDrawer.Visibility != Visibility.Visible;
+        DiagnosticsDrawer.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        if (open) RefreshDiagnostics();
+    }
+
+    private void RefreshDiagnostics_Click(object sender, RoutedEventArgs e) => RefreshDiagnostics();
+
+    private void CloseDiagnostics_Click(object sender, RoutedEventArgs e) =>
+        DiagnosticsDrawer.Visibility = Visibility.Collapsed;
+
+    private void RefreshDiagnostics()
+    {
+        var mtu = _ble.LastMtu > 0 ? _ble.LastMtu.ToString() : "—";
+        var lanState = _lanWasConnected ? "Connected" : "Listening (41751)";
+        DiagnosticsSummaryText.Text = $"BLE: {_ble.State} · MTU: {mtu} · LAN: {lanState}";
+        try
         {
-            ApplyAccent(name, save: true);
+            var logPath = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Kova",
+                "kova.log");
+            if (File.Exists(logPath))
+            {
+                var lines = File.ReadAllLines(logPath);
+                var tail = lines.Skip(Math.Max(0, lines.Length - 6));
+                DiagnosticsLogText.Text = string.Join(Environment.NewLine, tail);
+            }
+        }
+        catch
+        {
+            DiagnosticsLogText.Text = "Unable to read kova.log.";
         }
     }
 
-    private void ApplyAccent(string? rawName, bool save)
+    private void WindowClose_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void WindowMin_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void WindowMax_Click(object sender, RoutedEventArgs e) =>
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private void CompactNav_Home(object sender, RoutedEventArgs e) => ControlTab.IsChecked = true;
+    private void CompactNav_Devices(object sender, RoutedEventArgs e) => ConnectTab.IsChecked = true;
+    private void CompactNav_Settings(object sender, RoutedEventArgs e) => SettingsTab.IsChecked = true;
+
+    private void OnWindowSizeChanged(object sender, SizeChangedEventArgs e)
     {
-        var key = AccentThemes.Keys.FirstOrDefault(k => k.Equals(rawName, StringComparison.OrdinalIgnoreCase)) ?? "Blue";
-        var spec = AccentThemes[key];
+        var compactSidebar = e.NewSize.Width < 700;
+        SidebarCol.Width = compactSidebar ? new GridLength(0) : new GridLength(216);
+        SidebarPanel.Visibility = compactSidebar ? Visibility.Collapsed : Visibility.Visible;
+        CompactHeaderNav.Visibility = compactSidebar ? Visibility.Visible : Visibility.Collapsed;
+        HeaderSubtitleTag.Visibility = compactSidebar ? Visibility.Collapsed : Visibility.Visible;
 
-        _accentBrush = new SolidColorBrush(spec.Primary);
-        _accentSoftBrush = new SolidColorBrush(spec.Soft);
+        HeaderBrandBadge.Visibility = e.NewSize.Width < 620 ? Visibility.Collapsed : Visibility.Visible;
+        HeaderSoundButton.Visibility = e.NewSize.Width < 520 ? Visibility.Collapsed : Visibility.Visible;
 
-        var resources = System.Windows.Application.Current.Resources;
-        resources["AccentBrush"] = new SolidColorBrush(spec.Primary);
-        resources["AccentHoverBrush"] = new SolidColorBrush(spec.Hover);
-        resources["AccentPressedBrush"] = new SolidColorBrush(spec.Pressed);
-        resources["AccentInkBrush"] = new SolidColorBrush(spec.Ink);
-        resources["AccentSoftBrush"] = new SolidColorBrush(spec.Soft);
-        resources["WindowsBrush"] = new SolidColorBrush(spec.Primary);
-        resources["SelectedItemBrush"] = new SolidColorBrush(spec.Soft);
-        resources["SelectedItemBorderBrush"] = new SolidColorBrush(spec.Primary);
-        resources["AccentBorderBrush"] = new SolidColorBrush(
-            System.Windows.Media.Color.FromArgb(0x48, spec.Primary.R, spec.Primary.G, spec.Primary.B));
-        resources["HeroGlowBrush"] = new LinearGradientBrush
+        var stack = e.NewSize.Width < 820;
+        Grid.SetColumn(SuperDeviceStage, 0);
+        Grid.SetColumnSpan(SuperDeviceStage, stack ? 12 : 8);
+        Grid.SetRow(SuperDeviceStage, 0);
+        SuperDeviceStage.Margin = stack ? new Thickness(0, 0, 0, 12) : new Thickness(0, 0, 7, 0);
+
+        Grid.SetColumn(HeroCard, stack ? 0 : 8);
+        Grid.SetColumnSpan(HeroCard, stack ? 12 : 4);
+        Grid.SetRow(HeroCard, stack ? 1 : 0);
+        HeroCard.Margin = stack ? new Thickness(0) : new Thickness(7, 0, 0, 0);
+
+        ControlRightCol.Width = stack ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
+        Grid.SetColumn(ControlRightPanel, stack ? 0 : 1);
+        Grid.SetRow(ControlRightPanel, stack ? 1 : 0);
+        ControlLeftPanel.Margin = stack ? new Thickness(0, 0, 0, 12) : new Thickness(0, 0, 7, 0);
+        ControlRightPanel.Margin = stack ? new Thickness(0) : new Thickness(7, 0, 0, 0);
+    }
+
+    private void HandlePhoneRemoteAction(string act)
+    {
+        switch (act)
         {
-            StartPoint = new System.Windows.Point(0, 0),
-            EndPoint = new System.Windows.Point(1, 1),
-            GradientStops =
-            {
-                new GradientStop(spec.Soft, 0.0),
-                new GradientStop(System.Windows.Media.Color.FromRgb(0x0E, 0x10, 0x15), 0.65),
-                new GradientStop(System.Windows.Media.Color.FromRgb(0x0A, 0x0B, 0x0E), 1.0),
-            },
-        };
+            case "close_window": _window.CloseForeground(); break;
+            case "minimize_window": _window.MinimizeForeground(); break;
+            case "maximize_window": _window.ToggleMaximizeForeground(); break;
+            case "minimize_all": _window.MinimizeAll(); break;
+            case "close_all": _window.CloseAll(); break;
+            case "mute": _input.VolumeMute(); break;
+            case "vol_up": _input.VolumeUp(); break;
+            case "vol_down": _input.VolumeDown(); break;
+            case "play_pause": _input.MediaKey(PcCommands.MediaPlayPause); break;
+            case "next": _input.MediaKey(PcCommands.MediaNext); break;
+            case "prev": _input.MediaKey(PcCommands.MediaPrev); break;
+            case "alt_tab": _input.AltTab(); break;
+            case "enter": _input.EnterKey(); break;
+            case "backspace": _input.BackspaceKey(); break;
+            case "esc": _input.EscapeKey(); break;
+            case "click": _input.Click(right: false, bypassGuard: true); break;
+            case "right_click": _input.Click(right: true, bypassGuard: true); break;
+            case "lock": _window.Lock(); break;
+        }
+    }
 
-        var buttons = new[] { AccentBlueButton, AccentPinkButton, AccentPurpleButton, AccentTealButton };
-        foreach (var btn in buttons)
+    private void OnSuperDeviceSatelliteActivated(SuperDeviceKind kind)
+    {
+        switch (kind)
         {
-            var isSelected = (btn.Tag as string)?.Equals(key, StringComparison.OrdinalIgnoreCase) == true;
-            btn.Background = isSelected ? _accentSoftBrush : SurfaceVariantBrush;
-            btn.BorderBrush = isSelected
-                ? _accentBrush
-                : new SolidColorBrush(System.Windows.Media.Color.FromArgb(0x24, 0xFF, 0xFF, 0xFF));
-            btn.Foreground = isSelected
-                ? _accentBrush
-                : new SolidColorBrush(System.Windows.Media.Color.FromRgb(0xF5, 0xF6, 0xFA));
+            case SuperDeviceKind.Watch:
+                if (_config.Paired)
+                {
+                    ReconnectWatch_Click(this, new RoutedEventArgs());
+                }
+                else
+                {
+                    ShowPairing();
+                }
+                break;
+            case SuperDeviceKind.Phone:
+                Notice(_phoneServer.HasPhoneConnected
+                    ? "Phone Wi-Fi remote screen is active."
+                    : "Open Kova on your Phone (same Wi-Fi) and tap PC to mirror & control.");
+                FilesRelayCard?.BringIntoView();
+                break;
+            case SuperDeviceKind.Tv:
+                Notice("TV & Windows media bridge ready.");
+                break;
+        }
+    }
+
+    private void OnAnyControlClick(object sender, RoutedEventArgs e)
+    {
+        if (!PcSounds.Enabled) return;
+        if (e.OriginalSource is not DependencyObject d) return;
+
+        var ctrl = FindAncestor<System.Windows.Controls.Primitives.ButtonBase>(d);
+        if (ctrl is null) return;
+
+        if (ctrl == PcSoundCheck || ctrl == HeaderSoundButton) return; // handled explicitly
+
+        if (ctrl is System.Windows.Controls.RadioButton rb && rb.GroupName == "Deck")
+        {
+            PcSounds.Play(PcSounds.Cue.Nav);
+            return;
         }
 
-        UpdateSensitivityPills(_config.Paired ? _config.Sensitivity : -1);
-        UpdateStatus(_ble.State);
-
-        if (save && !string.Equals(_config.Accent, key, StringComparison.OrdinalIgnoreCase))
+        if (ctrl is System.Windows.Controls.CheckBox cb)
         {
-            _config.Accent = key;
-            _store.Save(_config);
+            PcSounds.Play(cb.IsChecked == true ? PcSounds.Cue.ToggleOn : PcSounds.Cue.ToggleOff);
+            return;
+        }
+
+        if (ctrl.Name.Contains("Ring", StringComparison.OrdinalIgnoreCase) ||
+            ctrl.Name.Contains("Find", StringComparison.OrdinalIgnoreCase))
+        {
+            PcSounds.Play(PcSounds.Cue.Ping);
+            return;
+        }
+
+        if (ctrl.Name.Contains("Close", StringComparison.OrdinalIgnoreCase) ||
+            ctrl.Name.Contains("Unpair", StringComparison.OrdinalIgnoreCase) ||
+            ctrl.Name.Contains("Cancel", StringComparison.OrdinalIgnoreCase))
+        {
+            PcSounds.Play(PcSounds.Cue.Cancel);
+            return;
+        }
+
+        PcSounds.Play(PcSounds.Cue.Tap);
+    }
+
+    private static T? FindAncestor<T>(DependencyObject current) where T : DependencyObject
+    {
+        while (current is not null)
+        {
+            if (current is T match) return match;
+            current = VisualTreeHelper.GetParent(current);
+        }
+        return null;
+    }
+
+    private async void ReconnectWatch_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_config.Paired)
+        {
+            ShowPairing();
+            return;
+        }
+        ReconnectWatchButton.IsEnabled = false;
+        LastSeenText.Text = "Reconnecting to watch...";
+        try
+        {
+            await _ble.ReconnectNowAsync();
+        }
+        catch (Exception ex)
+        {
+            Notice(ex.Message);
+        }
+        finally
+        {
+            ReconnectWatchButton.IsEnabled = true;
+        }
+    }
+
+    private void RightClickGuard_Changed(object sender, RoutedEventArgs e)
+    {
+        var enabled = RightClickGuardCheck.IsChecked == true;
+        _input.RightClickGuard = enabled;
+        if (_config.RightClickGuard == enabled) return;
+        _config.RightClickGuard = enabled;
+        _store.Save(_config);
+        Notice(enabled ? "Random right-click guard enabled." : "Right-click guard disabled.");
+    }
+
+    private void HeaderSound_Click(object sender, RoutedEventArgs e)
+    {
+        var next = !PcSounds.Enabled;
+        PcSounds.Enabled = next;
+        PcSoundCheck.IsChecked = next;
+        _config.PcSounds = next;
+        _store.Save(_config);
+        UpdateHeaderSoundPill();
+        if (next) PcSounds.Play(PcSounds.Cue.ToggleOn);
+    }
+
+    private void UpdateHeaderSoundPill()
+    {
+        if (HeaderSoundText is not null)
+        {
+            HeaderSoundText.Text = PcSounds.Enabled ? "Sound on" : "Muted";
         }
     }
 
@@ -589,7 +1059,7 @@ public partial class MainWindow : Window
             WatchEmptyText.Visibility = watches.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
             PairNoticeText.Text = watches.Count > 0
                 ? "Select your watch, then pair."
-                : "No Orbit watch found. Open Orbit on the watch and tap Pair Windows.";
+                : "No Kova watch found. Open Kova on the watch and tap Pair Windows.";
         }
         catch (Exception ex)
         {
@@ -740,9 +1210,11 @@ public partial class MainWindow : Window
         _pcName = DeviceNameRules.Display(normalized, Environment.MachineName);
         PcNameBox.Text = _pcName;
         HeroPcText.Text = $"This PC · {_pcName}";
+        SuperDeviceStage.SetPcName(_pcName);
         _config.PcName = _pcName;
         _store.Save(_config);
         _lan.UpdatePcName(_pcName);
+        SuperDeviceStage?.SetPcName(_pcName);
         Notice($"PC name saved as {_pcName}.");
     }
 
@@ -763,7 +1235,7 @@ public partial class MainWindow : Window
         if (!IsLoaded) return;
         var enabled = AutostartCheck.IsChecked == true;
         Autostart.SetEnabled(enabled);
-        Notice(enabled ? "Orbit starts with Windows." : "Autostart turned off.");
+        Notice(enabled ? "Kova starts with Windows." : "Autostart turned off.");
     }
 
     private void PcSound_Changed(object sender, RoutedEventArgs e)
@@ -771,6 +1243,7 @@ public partial class MainWindow : Window
         if (!IsLoaded) return;
         var enabled = PcSoundCheck.IsChecked == true;
         PcSounds.Enabled = enabled;
+        UpdateHeaderSoundPill();
         if (_config.PcSounds == enabled) return;
         _config.PcSounds = enabled;
         _store.Save(_config);
@@ -813,7 +1286,7 @@ public partial class MainWindow : Window
                 TextStatus.PasswordField => ("Password fields are not filled from the watch.", WarnBrush),
                 TextStatus.TooLong => ("Text too long to transfer.", WarnBrush),
                 TextStatus.Error => ("Text transfer failed.", ErrorBrush),
-                _ => ("Ready for text from the watch.", MutedBrush),
+                _ => ("Ready for text from the watch.", _mutedBrush),
             };
 
             TextStateText.Text = text;
@@ -912,6 +1385,8 @@ public partial class MainWindow : Window
 
         var wasConnected = _lanWasConnected;
         _lanWasConnected = status.Connected;
+        SuperDeviceStage?.UpdatePhoneState(status.Connected || _phoneServer.HasPhoneConnected,
+            _phoneServer.HasPhoneConnected ? "Wi-Fi Mirror live" : null);
         UpdateEcosystemButtons();
         if (status.Connected && !wasConnected) PublishNowPlaying(_media.Current);
     }
@@ -975,7 +1450,7 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>FIND_PC from the watch brings Orbit back into view instead of only beeping.</summary>
+    /// <summary>FIND_PC from the watch brings Kova back into view instead of only beeping.</summary>
     private void BringToFrontForWatch()
     {
         try
@@ -1005,6 +1480,7 @@ public partial class MainWindow : Window
                   (info.Playing ? "" : " (paused)");
         }
 
+        SuperDeviceStage?.UpdateTvState(!string.IsNullOrWhiteSpace(info?.Title));
         var json = new LanNowPlaying(info?.Title, info?.Artist, info?.Playing == true, info?.PackageName).ToJson();
         try
         {
@@ -1090,7 +1566,7 @@ public partial class MainWindow : Window
         _activeActionId = request.Id;
         _watchActionBusy = true;
         UpdateEcosystemButtons();
-        SetWatchActionState($"Sending {ActionName(action)} request...", MutedBrush);
+        SetWatchActionState($"Sending {ActionName(action)} request...", _mutedBrush);
         try
         {
             var ack = await _lan.SendWatchActionAsync(request);
@@ -1258,7 +1734,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        SetFileRelayState($"Sending {name}...", MutedBrush);
+        SetFileRelayState($"Sending {name}...", _mutedBrush);
         try
         {
             var ack = await _lan.SendFileAsync(path);

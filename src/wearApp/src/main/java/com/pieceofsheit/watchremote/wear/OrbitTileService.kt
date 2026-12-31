@@ -15,7 +15,7 @@ import androidx.wear.tiles.TileBuilders.Tile
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * Single Orbit launcher tile: shows direct shortcuts (max 3: TV, Phone, PC)
+ * Single Kova launcher tile: shows direct shortcuts (max 3: TV, Phone, PC)
  * ONLY for devices that are currently connected, styled with True Black +
  * the active accent theme.
  */
@@ -63,7 +63,7 @@ class OrbitTileService : Material3TileService() {
                                 addContent(
                                     Row.Builder().apply {
                                         addContent(text("● ".layoutString, color = accentColor))
-                                        addContent(text("Orbit".layoutString, color = TileTextColor))
+                                        addContent(text("Kova".layoutString, color = TileTextColor))
                                     }.build(),
                                 )
                                 if (targets.isEmpty()) {
@@ -78,7 +78,7 @@ class OrbitTileService : Material3TileService() {
                                             onClick = hubClick,
                                             shape = boxyShape,
                                             colors = primaryColors,
-                                            labelContent = { text("Open Orbit".layoutString) },
+                                            labelContent = { text("Open Kova".layoutString) },
                                         ),
                                     )
                                 } else {

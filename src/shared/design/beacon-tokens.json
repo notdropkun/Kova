@@ -1,0 +1,60 @@
+{
+  "brand": {
+    "appName": "Kova",
+    "developer": "notdropkun",
+    "versionLabel": "1.0"
+  },
+  "semantic": {
+    "success": "#30D158",
+    "warning": "#F59E0B",
+    "danger": "#FF453A"
+  },
+  "radii": {
+    "card": 18,
+    "button": 12,
+    "pill": 999
+  },
+  "spacing": {
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24
+  },
+  "dark": {
+    "name": "Pearl & Ice",
+    "bgPrimary": "#06070A",
+    "bgElevated": "#0A0C10",
+    "surface": "#0F1218",
+    "surfaceMuted": "#161B24",
+    "primary": "#E2E8F0",
+    "primaryInk": "#06070A",
+    "accent": "#7DD3FC",
+    "accentGlow": "#BAE6FD",
+    "accentSoft": "#102333",
+    "accentInk": "#06070A",
+    "textPrimary": "#F1F5F9",
+    "textSecondary": "#94A3B8",
+    "textMuted": "#64748B",
+    "hairline": "#1FFFFFFF",
+    "specularRim": "#33FFFFFF"
+  },
+  "light": {
+    "name": "Pearl & Gold",
+    "bgPrimary": "#FAF8F5",
+    "bgElevated": "#F3F0EA",
+    "surface": "#FFFFFF",
+    "surfaceMuted": "#EDE8DF",
+    "primary": "#18181B",
+    "primaryInk": "#FAF8F5",
+    "accent": "#B68D40",
+    "accentGlow": "#D4AF6A",
+    "accentSoft": "#F5EFE2",
+    "accentInk": "#FFFFFF",
+    "textPrimary": "#18181B",
+    "textSecondary": "#52525B",
+    "textMuted": "#71717A",
+    "hairline": "#1818181B",
+    "specularRim": "#80FFFFFF"
+  }
+}

@@ -189,7 +189,7 @@ fun TvScreen(
                 modifier = Modifier.fillMaxSize(),
                 state = listState,
                 rotaryScrollableBehavior = if (bezelActive) null else RotaryScrollableDefaults.behavior(listState),
-                contentPadding = PaddingValues(start = 10.dp, end = 10.dp, top = 34.dp, bottom = 34.dp),
+                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 36.dp, bottom = 36.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -257,7 +257,7 @@ fun TvScreen(
                                     fontWeight = FontWeight.SemiBold,
                                 )
                                 Text(
-                                    text = "Open Orbit TV on the same Wi-Fi and select Pair New Device.",
+                                    text = "Open Kova TV on the same Wi-Fi and select Pair New Device.",
                                     color = OrbitColor.Muted,
                                     fontSize = 11.sp,
                                 )
@@ -273,7 +273,7 @@ fun TvScreen(
                         if (tv.availableTvs.isEmpty()) {
                             item {
                                 Text(
-                                    text = "Scanning Wi-Fi for Orbit TV…",
+                                    text = "Scanning Wi-Fi for Kova TV…",
                                     color = OrbitColor.Muted,
                                     fontSize = 11.sp,
                                 )
@@ -630,7 +630,7 @@ private fun TvAppsPickerOverlay(
         ScalingLazyColumn(
             modifier = Modifier.fillMaxSize(),
             state = listState,
-            contentPadding = PaddingValues(start = 10.dp, end = 10.dp, top = 30.dp, bottom = 34.dp),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 36.dp, bottom = 36.dp),
             verticalArrangement = Arrangement.spacedBy(5.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -787,7 +787,18 @@ private fun TvTextOverlay(
                 }
                 BasicTextField(
                     value = text,
-                    onValueChange = onTextChange,
+                    onValueChange = { next ->
+                        if (next.contains('\n')) {
+                            val cleaned = next.replace("\r", "").replace("\n", "")
+                            onTextChange(cleaned)
+                            if (cleaned.isNotEmpty()) {
+                                keyboard?.hide()
+                                currentOnSend()
+                            }
+                        } else {
+                            onTextChange(next)
+                        }
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .focusRequester(focusRequester)

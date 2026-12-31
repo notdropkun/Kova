@@ -56,7 +56,7 @@ Write-Host 'Installing the watch app...'
 & $adb -s $connectEndpoint install -r $apk
 if ($LASTEXITCODE -eq 0) {
     Write-Host ''
-    Write-Host 'Done. Open "Orbit" from the watch app list.' -ForegroundColor Green
+    Write-Host 'Done. Open "Kova" from the watch app list.' -ForegroundColor Green
 } else {
     Write-Host ''
     Write-Host 'Install failed. Run "adb devices" and make sure the watch is listed as "device" (not offline).' -ForegroundColor Red

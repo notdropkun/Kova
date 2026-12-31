@@ -13,7 +13,7 @@ sealed interface MuteDecision {
     data object NoChange : MuteDecision
 }
 
-/** Pure full-mute state machine: Orbit restores only state it still owns. */
+/** Pure full-mute state machine: Kova restores only state it still owns. */
 object WatchMutePolicy {
     val MUTED_TARGET = SystemMuteSnapshot(RingerState.SILENT, DndState.NONE)
 

@@ -52,6 +52,14 @@ class PhoneWearListenerService : WearableListenerService() {
                 WatchActionSender.onAck(raw)
                 return
             }
+            "/remote/theme" -> {
+                val accent = com.pieceofsheit.watchremote.shared.OrbitAccent.entries
+                    .firstOrNull { it.name.equals(raw.trim(), ignoreCase = true) }
+                    ?: com.pieceofsheit.watchremote.shared.OrbitAccent.BLUE
+                com.pieceofsheit.watchremote.shared.OrbitThemeStore.save(context, accent)
+                PhoneThemeState.accent.value = accent
+                return
+            }
         }
         val command = RemoteCommand.fromJson(raw) ?: return
         val nodeId = event.sourceNodeId
