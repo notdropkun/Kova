@@ -64,7 +64,7 @@ approval. Visible branding is **Kova**; internal identifiers (`OrbitPC`, `OrbitC
 - Never print, log, paste or commit API keys, pairing tokens or DPAPI blobs.
 - Watch `CLEAN_RAM` may kill background processes of user-installed apps only; wear
   manifest keeps `KILL_BACKGROUND_PROCESSES` for that action only.
-- The repository is `notdropkun/Orbit`; do not rename it. Windows exes (`binaries/windows/`,
+- The repository is `notdropkun/Kova` (renamed from `Orbit` on 31 Dec 2026). Windows exes (`binaries/windows/`,
   `installer/*.exe`) are git-ignored and ship via GitHub Releases.
 
 ## Build and test gates
