@@ -10,16 +10,13 @@ clean watch RAM, install a stored APK after watch consent). Each controller must
 approved on the watch under **Settings → Controller access**; access is revocable and
 rate-limited.
 
-`GEMINI.md` points Gemini CLI here. If a tool cannot auto-load `.agents/skills/<id>/SKILL.md`,
-read the file manually.
+`GEMINI.md` points Gemini CLI here.
 
 ## Read first (in order)
-1. `docs/PROJECT_CONTEXT.md` — architecture, current behavior, decisions, known gaps.
-2. `docs/HANDOFF.md` — current state, recent changes, exact test results, unverified items.
-3. `src/README.md` — install, pairing, permissions, troubleshooting (source-level reference).
-4. `docs/ARCHITECTURE.md`, `docs/HOW_TO_USE.md`, `docs/PAIRING_AND_SETUP.md`,
+1. `src/README.md` — install, pairing, permissions, troubleshooting (source-level reference).
+2. `docs/ARCHITECTURE.md`, `docs/HOW_TO_USE.md`, `docs/PAIRING_AND_SETUP.md`,
    `docs/TROUBLESHOOTING.md` — architecture and user guides.
-5. `docs/TEST_REPORT.md` — test evidence.
+3. `docs/TEST_REPORT.md` — test evidence.
 
 ## Current state (2026-12-31, Kova v1.0)
 - Visible product branding is **Kova**; internal identifiers, protocol strings, preference
@@ -120,8 +117,7 @@ when tests change. A passing compile is not hardware verification.
 
 ## Working rules
 - Every source change needs a build or test gate. Record the command and result in
-  `docs/TEST_REPORT.md`; update `docs/HANDOFF.md` and `docs/PROJECT_CONTEXT.md` when behavior
-  changes.
+  `docs/TEST_REPORT.md`; update `docs/CHANGELOG.md` when behavior changes.
 - Prefer the smallest change that preserves the existing architecture and UI.
 - Use PowerShell on Windows (or bash tools where the harness provides them). Do not assume
   Unix paths on the user's Windows host.
@@ -132,22 +128,10 @@ when tests change. A passing compile is not hardware verification.
 - Do not commit local paths, machine names, IP addresses, keystores, `.env` files, pairing
   tokens, API keys, build directories or large Windows binaries. `binaries/windows/` and
   `installer/*.exe` are git-ignored; attach Windows assets to GitHub Releases.
-- If a skill conflicts with `docs/PROJECT_CONTEXT.md` or `docs/HANDOFF.md`, the docs win.
-
-## Skills
-Load the matching skill before working; inventory in `docs/SKILLS.md`.
-- `orbit-project-engineer` — modules, invariants, protocol, gates.
-- `orbit-wear-experience` — Wear Compose Material 2, hub, air mouse, round UI, tiles.
-- `orbit-device-testing` — wireless ADB, manual checklist, unverified reporting.
-- `orbit-ble-connectivity` — GATT lifecycle, heartbeat, reconnects, MTU, audio.
-- `orbit-air-mouse` — absolute pointer, calibration, bezel/drag gestures.
-Official Android skills also live under `.agents/skills/` (android-cli, permission/security,
-compose performance, adaptive, edge-to-edge, anr audit, profiler, wear-compose-m3 for explicit
-migrations only). Use only when the task matches.
 
 ## Definition of done
 - Relevant unit tests pass; release APK/exe builds if app code changed; binaries refreshed.
 - No new secret, log line, personal path, or app-ID change slipped in.
-- `docs/TEST_REPORT.md`, `docs/HANDOFF.md` and `docs/PROJECT_CONTEXT.md` reflect the new state.
+- `docs/TEST_REPORT.md` and `docs/CHANGELOG.md` reflect the new state.
 - Hardware, BLE, sensor, microphone, tile and OEM claims are marked unverified unless tested
   on real devices.

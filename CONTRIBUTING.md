@@ -38,7 +38,7 @@ $env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
 powershell -ExecutionPolicy Bypass -File .\pcApp\build-pc.ps1
 ```
 
-4. Update the matching docs: `docs/TEST_REPORT.md`, `docs/HANDOFF.md`, `docs/PROJECT_CONTEXT.md` and `docs/CHANGELOG.md` when behavior or test counts change. Keep links working.
+4. Update the matching docs: `docs/TEST_REPORT.md` and `docs/CHANGELOG.md` when behavior or test counts change. Keep links working.
 5. If you rebuild APKs, copy them into `binaries/` under the Kova release names. Do not add `.exe` files or other large Windows binaries to the repo; attach them to GitHub Releases (they are git-ignored).
 
 A passing compile or unit test is **not** hardware verification. Mark BLE, sensor, microphone, TV overlay, tile and OEM behavior as unverified until it is tested on a real device, and say what you tested.
